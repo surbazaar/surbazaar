@@ -7,7 +7,7 @@ export const metadata = { title: "Verify a licence" };
 
 export default async function VerifyPage({ searchParams }: { searchParams: Promise<{ code?: string }> }) {
   const { code } = await searchParams;
-  let result: { licence_code: string; licence_type: LicenceType; beat_title: string; producer_name: string; licensee: string; issued_at: string; valid: boolean } | null = null;
+  let result: { licence_code: string; licence_type: LicenceType | null; item_kind: string; beat_title: string; producer_name: string; licensee: string; issued_at: string; valid: boolean } | null = null;
   if (code) {
     const supabase = await createClient();
     const { data } = await supabase.rpc("verify_licence", { p_code: code });
@@ -32,10 +32,10 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
             {result.valid ? "VALID LICENCE" : "REVOKED (order refunded)"}
           </p>
           <dl className="mt-4 grid grid-cols-[120px_1fr] gap-y-2 text-sm">
-            <dt className="text-muted">Beat</dt><dd>{result.beat_title}</dd>
+            <dt className="text-muted">{result.item_kind === "kit" ? "Sound kit" : "Beat"}</dt><dd>{result.beat_title}</dd>
             <dt className="text-muted">Producer</dt><dd>{result.producer_name}</dd>
             <dt className="text-muted">Licensee</dt><dd>{result.licensee}</dd>
-            <dt className="text-muted">Licence</dt><dd>{LICENCES[result.licence_type].name}</dd>
+            <dt className="text-muted">Licence</dt><dd>{result.licence_type ? LICENCES[result.licence_type].name : "Sound kit (royalty-free)"}</dd>
             <dt className="text-muted">Issued</dt><dd>{date(result.issued_at)}</dd>
             <dt className="text-muted">Code</dt><dd className="font-mono">{result.licence_code}</dd>
           </dl>

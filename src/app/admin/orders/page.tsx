@@ -49,8 +49,8 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
             Buyer&apos;s transaction ref: <b className="font-mono">{o.payment_reference || "— not submitted yet —"}</b>
           </div>
           <ul className="text-sm text-muted">
-            {o.order_items.map((i: { beat_title: string; producer_name: string; licence_type: LicenceType; price_pkr: number }, n: number) => (
-              <li key={n}>{i.beat_title} ({i.producer_name}) · {LICENCES[i.licence_type].name} · {pkr(i.price_pkr)}</li>
+            {o.order_items.map((i: { beat_title: string; producer_name: string; licence_type: LicenceType | null; price_pkr: number }, n: number) => (
+              <li key={n}>{i.beat_title} ({i.producer_name}) · {i.licence_type ? LICENCES[i.licence_type].name : "Sound kit"} · {pkr(i.price_pkr)}</li>
             ))}
           </ul>
           {o.admin_note && <p className="text-xs text-muted">Note: {o.admin_note}</p>}

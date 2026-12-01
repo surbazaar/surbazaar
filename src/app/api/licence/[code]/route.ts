@@ -31,14 +31,26 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   // RLS limits this to the buyer, the producer or an admin.
   const { data: item } = await supabase
     .from("order_items")
-    .select("beat_id, beat_title, producer_name, licence_type, price_pkr, licence_code, order:orders!inner(order_number, buyer_name, buyer_email, status, paid_at)")
+    .select("beat_id, kit_id, beat_title, producer_name, licence_type, price_pkr, licence_code, order:orders!inner(order_number, buyer_name, buyer_email, status, paid_at)")
     .eq("licence_code", code.toUpperCase())
     .maybeSingle();
   const order = item?.order as unknown as { order_number: string; buyer_name: string; buyer_email: string; status: string; paid_at: string } | undefined;
   if (!item || !order || order.status !== "paid") return new NextResponse("Licence not found", { status: 404 });
 
-  const type = item.licence_type as LicenceType;
-  const info = LICENCES[type];
+  const isKit = !!item.kit_id;
+  const type = (item.licence_type ?? "basic") as LicenceType;
+  const info = isKit
+    ? {
+        name: "Sound kit licence (royalty-free)",
+        terms: [
+          "Non-exclusive, royalty-free licence to use the sounds in this kit inside your own musical works.",
+          "Commercial releases, streams, sync and performances of your finished works are allowed with no further fees.",
+          "You may not resell, share, re-upload or redistribute the sounds themselves, alone or in another sample pack or kit.",
+          "You may not register the raw sounds with Content ID or any fingerprinting service.",
+          "The producer keeps ownership of the original sounds.",
+        ],
+      }
+    : LICENCES[type];
   const pdf = await PDFDocument.create();
   pdf.setTitle(`SurBazaar licence ${item.licence_code}`);
   const page = pdf.addPage([595, 842]);
@@ -62,22 +74,22 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   page.drawRectangle({ x: 0, y: 842 - 8, width: 595, height: 8, color: saffron });
   text("SurBazaar", { size: 22, font: bold });
-  text("Beat licence agreement", { size: 12, color: muted });
+  text(isKit ? "Sound kit licence agreement" : "Beat licence agreement", { size: 12, color: muted });
   y -= 12;
   text(info.name.toUpperCase(), { size: 16, font: bold, color: saffron });
   y -= 6;
 
   const rows: [string, string][] = [
     ["Licence code", item.licence_code],
-    ["Beat", item.beat_title],
-    ["Beat ID", item.beat_id],
+    [isKit ? "Sound kit" : "Beat", item.beat_title],
+    [isKit ? "Kit ID" : "Beat ID", isKit ? item.kit_id : item.beat_id],
     ["Producer (licensor)", item.producer_name],
     ["Licensee", order.buyer_name],
     ["Licensee email", order.buyer_email ?? "-"],
     ["Order", order.order_number],
     ["Fee paid", pkr(item.price_pkr)],
     ["Date issued", date(order.paid_at)],
-    ["Files delivered", type === "free" ? "Tagged MP3" : LICENCE_FILES[type].map((f) => (f === "stems" ? "Stems" : f.toUpperCase())).join(", ")],
+    ["Files delivered", isKit ? "Kit ZIP" : type === "free" ? "Tagged MP3" : LICENCE_FILES[type].map((f) => (f === "stems" ? "Stems" : f.toUpperCase())).join(", ")],
   ];
   for (const [k, v] of rows) {
     page.drawText(clean(k), { x: M, y, size: 10, font: bold, color: muted });

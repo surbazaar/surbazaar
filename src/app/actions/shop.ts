@@ -28,14 +28,29 @@ export async function addToCart(_: ActionResult, fd: FormData): Promise<ActionRe
 
 export async function removeFromCart(fd: FormData) {
   const supabase = await createClient();
-  await supabase.from("cart_items").delete().eq("beat_id", String(fd.get("beat_id")));
+  const kit = fd.get("kit_id");
+  if (kit) await supabase.from("cart_kits").delete().eq("kit_id", String(kit));
+  else await supabase.from("cart_items").delete().eq("beat_id", String(fd.get("beat_id")));
   revalidatePath("/", "layout");
+}
+
+export async function addKitToCart(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const kitId = String(fd.get("kit_id"));
+  const { supabase, user } = await userOrLogin(`/kits/${kitId}`);
+  const { error } = await supabase.from("cart_kits").upsert({ user_id: user.id, kit_id: kitId }, { onConflict: "user_id,kit_id" });
+  if (error) return { error: errMsg(error) };
+  revalidatePath("/", "layout");
+  redirect("/cart");
 }
 
 export async function checkout(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const { supabase } = await userOrLogin("/cart");
   if (!fd.get("agree")) return { error: "Please accept the licence terms." };
-  const { data, error } = await supabase.rpc("create_order_from_cart", { p_buyer_name: String(fd.get("buyer_name") ?? "") });
+  const coupon = String(fd.get("coupon") ?? "").trim();
+  const { data, error } = await supabase.rpc("create_order_from_cart", {
+    p_buyer_name: String(fd.get("buyer_name") ?? ""),
+    p_coupon: coupon || null,
+  });
   if (error) return { error: errMsg(error) };
   revalidatePath("/", "layout");
   redirect(`/orders/${data}`);

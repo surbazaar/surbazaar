@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/forms";
-import { reviewBeat } from "@/app/actions/admin";
+import { featureBeat, reviewBeat } from "@/app/actions/admin";
 import { requireAdmin } from "@/lib/auth";
 import { genreLabel, MASTER_FILENAMES } from "@/lib/constants";
 import { date, pkr, publicUrl } from "@/lib/utils";
 
 export const metadata = { title: "Beat review · Admin" };
 
-export default async function AdminBeats() {
+export default async function AdminBeats({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab } = await searchParams;
   const { supabase } = await requireAdmin();
+  if (tab === "live") return <LiveBeats supabase={supabase} />;
   const { data: beats } = await supabase
     .from("beats")
     .select("*, producer:producer_profiles(stage_name, slug), beat_licences(licence_type, price_pkr, enabled)")
@@ -27,6 +29,7 @@ export default async function AdminBeats() {
 
   return (
     <div className="space-y-4">
+      <Tabs active="pending" />
       <p className="text-sm text-muted">
         Checklist: clean mix level, no clipping, voice tag on the preview, tags correct, no recognisable commercial samples,
         AI use declared. Search a distinctive part on Shazam/YouTube if in doubt.
@@ -59,6 +62,59 @@ export default async function AdminBeats() {
           </ActionForm>
         </div>
       ))}
+    </div>
+  );
+}
+
+function Tabs({ active }: { active: "pending" | "live" }) {
+  return (
+    <div className="flex gap-2 text-sm">
+      <Link href="/admin/beats" className={active === "pending" ? "btn-primary" : "btn-ghost"}>Waiting for review</Link>
+      <Link href="/admin/beats?tab=live" className={active === "live" ? "btn-primary" : "btn-ghost"}>Live beats & featuring</Link>
+    </div>
+  );
+}
+
+async function LiveBeats({ supabase }: { supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"] }) {
+  const { data: beats } = await supabase
+    .from("beats")
+    .select("id, title, plays, featured_until, published_at, producer:producer_profiles(stage_name)")
+    .eq("status", "approved")
+    .order("featured_until", { ascending: false, nullsFirst: false })
+    .order("plays", { ascending: false })
+    .limit(200);
+  const now = new Date();
+  return (
+    <div className="space-y-4">
+      <Tabs active="live" />
+      <p className="text-sm text-muted">Featured beats show at the top of the home page with a FEATURED tag. Use it for paid boosts or staff picks.</p>
+      <div className="card overflow-x-auto">
+        <table className="data-table">
+          <thead><tr><th>Beat</th><th>Producer</th><th>Plays</th><th>Featured</th><th></th></tr></thead>
+          <tbody>
+            {beats?.map((b) => {
+              const on = b.featured_until && new Date(b.featured_until) > now;
+              return (
+                <tr key={b.id}>
+                  <td><Link href={`/beats/${b.id}`} className="link">{b.title}</Link></td>
+                  <td>{(b.producer as unknown as { stage_name: string } | null)?.stage_name}</td>
+                  <td>{b.plays}</td>
+                  <td>{on ? <span className="text-saffron">until {date(b.featured_until)}</span> : <span className="text-muted">—</span>}</td>
+                  <td>
+                    <ActionForm action={featureBeat} className="flex gap-1">
+                      <input type="hidden" name="beat_id" value={b.id} />
+                      <button name="days" value="7" className="btn-ghost px-2 py-1 text-xs">7 days</button>
+                      <button name="days" value="30" className="btn-ghost px-2 py-1 text-xs">30 days</button>
+                      {on && <button name="days" value="0" className="btn-danger px-2 py-1 text-xs">Stop</button>}
+                    </ActionForm>
+                  </td>
+                </tr>
+              );
+            })}
+            {!beats?.length && <tr><td colSpan={5} className="text-center text-muted">No live beats yet.</td></tr>}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

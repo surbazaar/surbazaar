@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ActionForm, Submit } from "@/components/forms";
 import { StatusBadge } from "@/components/status";
-import { reviewProducer, setProducerTerms } from "@/app/actions/admin";
+import { reviewProducer, setPlan, setProducerTerms } from "@/app/actions/admin";
 import { requireAdmin } from "@/lib/auth";
 import { date } from "@/lib/utils";
 
@@ -32,6 +32,8 @@ export default async function AdminProducers({ searchParams }: { searchParams: P
             <h3 className="text-lg font-semibold">{p.stage_name}</h3>
             <StatusBadge status={p.status} />
             {p.founding && <span className="badge border-saffron/50 text-saffron">founding</span>}
+            {p.plan === "pro" && <span className="badge border-saffron/50 text-saffron">PRO</span>}
+            {p.pro_requested_at && p.plan !== "pro" && <span className="badge border-teal/60 text-teal">wants Pro since {date(p.pro_requested_at)}</span>}
             <span className="text-sm text-muted">{p.city} · applied {date(p.created_at)} · {p.profile?.email}</span>
           </div>
           <div className="grid gap-3 text-sm sm:grid-cols-2">
@@ -67,6 +69,16 @@ export default async function AdminProducers({ searchParams }: { searchParams: P
               <label className="flex items-center gap-1"><input type="checkbox" name="founding" defaultChecked={p.founding} className="accent-saffron" /> Founding</label>
               <Submit className="btn-ghost">Save</Submit>
               <Link href={`/p/${p.slug}`} className="link ml-auto">Store</Link>
+            </ActionForm>
+          )}
+          {p.status === "approved" && (
+            <ActionForm action={setPlan} className="flex flex-wrap items-center gap-2 text-sm">
+              <input type="hidden" name="user_id" value={p.user_id} />
+              <span className="text-muted">Plan: <b className="text-sand">{p.plan}</b></span>
+              {p.plan === "pro"
+                ? <button name="plan" value="free" className="btn-ghost px-3 py-1 text-xs">Move to Free</button>
+                : <button name="plan" value="pro" className="btn-primary px-3 py-1 text-xs">Activate Pro (paid)</button>}
+              <span className="text-xs text-muted">Pro = unlimited uploads, 10% commission (founding keeps their rate).</span>
             </ActionForm>
           )}
         </div>

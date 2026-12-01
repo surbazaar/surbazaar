@@ -10,9 +10,10 @@ import { date, pkr } from "@/lib/utils";
 export const metadata = { title: "Order" };
 
 type Item = {
-  id: string; beat_id: string; beat_title: string; producer_name: string; licence_type: LicenceType;
-  price_pkr: number; licence_code: string;
+  id: string; beat_id: string | null; kit_id: string | null; beat_title: string; producer_name: string; licence_type: LicenceType | null;
+  price_pkr: number; list_price_pkr: number | null; discount_pkr: number; coupon_code: string | null; licence_code: string;
   beat: { has_mp3: boolean; has_wav: boolean; has_stems: boolean; preview_path: string | null } | null;
+  kit: { has_file: boolean } | null;
 };
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
@@ -21,7 +22,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data: order } = await supabase
     .from("orders")
-    .select("*, order_items(id, beat_id, beat_title, producer_name, licence_type, price_pkr, licence_code, beat:beats(has_mp3, has_wav, has_stems, preview_path))")
+    .select("*, order_items(id, beat_id, kit_id, beat_title, producer_name, licence_type, price_pkr, list_price_pkr, discount_pkr, coupon_code, licence_code, beat:beats(has_mp3, has_wav, has_stems, preview_path), kit:sound_kits(has_file))")
     .eq("id", id)
     .eq("buyer_id", user.id)
     .maybeSingle();
@@ -74,20 +75,28 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 
       <div className="space-y-3">
         {items.map((i) => {
-          const files = i.licence_type === "free" ? [] : LICENCE_FILES[i.licence_type].filter((f) => i.beat?.[`has_${f}`]);
+          const isKit = !!i.kit_id;
+          const files = isKit || !i.licence_type || i.licence_type === "free" ? [] : LICENCE_FILES[i.licence_type].filter((f) => i.beat?.[`has_${f}`]);
           return (
             <div key={i.id} className="card p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
-                  <Link href={`/beats/${i.beat_id}`} className="font-semibold hover:text-saffron">{i.beat_title}</Link>
+                  <Link href={isKit ? `/kits/${i.kit_id}` : `/beats/${i.beat_id}`} className="font-semibold hover:text-saffron">{i.beat_title}</Link>
                   <span className="text-sm text-muted"> · {i.producer_name}</span>
                 </div>
-                <span className="font-semibold">{pkr(i.price_pkr)}</span>
+                <span className="text-right">
+                  {i.discount_pkr > 0 && <span className="mr-2 text-xs text-muted line-through">{pkr(i.list_price_pkr)}</span>}
+                  <span className="font-semibold">{pkr(i.price_pkr)}</span>
+                </span>
               </div>
-              <div className="mt-1 text-xs text-muted">{LICENCES[i.licence_type].name} · code <span className="font-mono">{i.licence_code}</span></div>
+              <div className="mt-1 text-xs text-muted">
+                {isKit ? "Sound kit · royalty-free licence" : LICENCES[i.licence_type!].name} · code <span className="font-mono">{i.licence_code}</span>
+                {i.coupon_code && <> · code {i.coupon_code} applied</>}
+              </div>
               {order.status === "paid" && (
                 <div className="mt-4 flex flex-wrap gap-2">
                   <a href={`/api/licence/${i.licence_code}`} className="btn-primary">Licence PDF</a>
+                  {isKit && i.kit?.has_file && <a href={`/api/download?item=${i.id}&file=kit`} className="btn-ghost">Download kit (ZIP)</a>}
                   {i.licence_type === "free" && <a href={`/api/download?item=${i.id}&file=preview`} className="btn-ghost">Tagged MP3</a>}
                   {files.map((f) => (
                     <a key={f} href={`/api/download?item=${i.id}&file=${f}`} className="btn-ghost">

@@ -62,13 +62,17 @@ export function AccountMenu({ name, email, role, producerStatus, signOut }: Prop
           </div>
           <div className="py-1">
             <Link href="/account" className={item}>My account</Link>
-            <Link href="/orders" className={item}>My licences</Link>
-            <Link href="/cart" className={item}>Cart</Link>
+            <Link href="/orders" className={item}>My purchases</Link>
+            <Link href="/likes" className={item}>Liked tracks</Link>
+            <Link href="/feed" className={item}>Following feed</Link>
+            <Link href="/messages" className={item}>Messages</Link>
           </div>
           <div className="border-t border-line py-1">
             {role === "producer" || producerStatus === "approved" ? (
               <>
                 <Link href="/studio" className={item}>Studio</Link>
+                <Link href="/studio/upload" className={item}>Upload a beat</Link>
+                <Link href="/studio/analytics" className={item}>Analytics</Link>
                 <Link href="/studio/wallet" className={item}>Wallet & payouts</Link>
               </>
             ) : (

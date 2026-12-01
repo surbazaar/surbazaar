@@ -30,7 +30,7 @@ export default async function SalesPage() {
                 <tr key={r.id} className={r.order.status === "refunded" ? "line-through opacity-60" : ""}>
                   <td className="text-muted">{date(r.order.paid_at)}</td>
                   <td>{r.beat_title}</td>
-                  <td>{LICENCES[r.licence_type as LicenceType].name}</td>
+                  <td>{r.licence_type ? LICENCES[r.licence_type as LicenceType].name : "Sound kit"}</td>
                   <td>{r.order.buyer_name}</td>
                   <td>{pkr(r.price_pkr)}</td>
                   <td className="text-muted">{r.price_pkr ? pkr(r.platform_fee_pkr) : "—"}</td>

@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
 
   const { data: row } = await supabase
     .from("order_items")
-    .select("beat_id, producer_id, beat_title, licence_type, order:orders!inner(buyer_id, status), beat:beats(preview_path)")
+    .select("beat_id, kit_id, producer_id, beat_title, licence_type, order:orders!inner(buyer_id, status), beat:beats(preview_path)")
     .eq("id", item)
     .maybeSingle();
   const order = row?.order as unknown as { buyer_id: string; status: string } | undefined;
@@ -22,6 +22,14 @@ export async function GET(request: NextRequest) {
   }
 
   const name = slugify(row.beat_title) || "beat";
+  if (row.kit_id) {
+    if (file !== "kit") return new NextResponse("Not included in your licence", { status: 403 });
+    const { data, error } = await supabase.storage
+      .from("masters")
+      .createSignedUrl(`${row.producer_id}/kits/${row.kit_id}/kit.zip`, 300, { download: `${name}-kit.zip` });
+    if (error || !data) return new NextResponse("File unavailable. Please contact support.", { status: 404 });
+    return NextResponse.redirect(data.signedUrl);
+  }
   if (file === "preview") {
     const url = publicUrl((row.beat as unknown as { preview_path: string | null })?.preview_path);
     if (!url) return new NextResponse("Not found", { status: 404 });

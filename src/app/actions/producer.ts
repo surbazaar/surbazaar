@@ -133,3 +133,93 @@ export async function removeBeat(fd: FormData) {
   revalidatePath("/studio");
   redirect("/studio");
 }
+
+// ---------- Coupons ----------
+export async function createCoupon(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const { supabase, user } = await me();
+  const code = str(fd, "code").toUpperCase();
+  const pct = Math.floor(Number(fd.get("percent_off")));
+  if (!/^[A-Z0-9_-]{3,20}$/.test(code)) return { error: "Code must be 3–20 letters, numbers, - or _." };
+  if (!(pct >= 5 && pct <= 90)) return { error: "Discount must be between 5% and 90%." };
+  const maxUses = Number(fd.get("max_uses")) || null;
+  const expires = str(fd, "expires_at");
+  const { error } = await supabase.from("coupons").insert({
+    producer_id: user.id, code, percent_off: pct,
+    applies_to: str(fd, "applies_to") || "all",
+    max_uses: maxUses,
+    expires_at: expires ? new Date(`${expires}T23:59:59+05:00`).toISOString() : null,
+  });
+  if (error) return { error: error.message.includes("duplicate") ? "You already have a code with that name." : errMsg(error) };
+  revalidatePath("/studio/coupons");
+  return { ok: `Code ${code} created. Share it with your fans!` };
+}
+
+export async function toggleCoupon(fd: FormData) {
+  const { supabase } = await me();
+  await supabase.from("coupons").update({ active: fd.get("active") === "true" }).eq("id", String(fd.get("id")));
+  revalidatePath("/studio/coupons");
+}
+
+export async function deleteCoupon(fd: FormData) {
+  const { supabase } = await me();
+  await supabase.from("coupons").delete().eq("id", String(fd.get("id")));
+  revalidatePath("/studio/coupons");
+}
+
+// ---------- Sound kits ----------
+export async function updateKit(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const { supabase } = await me();
+  const id = str(fd, "kit_id");
+  const price = Math.floor(Number(fd.get("price_pkr")) || 0);
+  if (price < 0) return { error: "Price can't be negative." };
+  const { error } = await supabase.from("sound_kits").update({
+    title: str(fd, "title"),
+    description: str(fd, "description") || null,
+    kit_type: str(fd, "kit_type"),
+    genre: str(fd, "genre") || null,
+    tags: str(fd, "tags").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 15),
+    price_pkr: price,
+  }).eq("id", id);
+  if (error) return { error: errMsg(error) };
+  revalidatePath(`/studio/kits/${id}`);
+  revalidatePath("/studio/kits");
+  return { ok: "Saved. Edited kits go back to review before they're live again." };
+}
+
+export async function removeKit(fd: FormData) {
+  const { supabase } = await me();
+  await supabase.from("sound_kits").update({ status: "removed" }).eq("id", String(fd.get("kit_id")));
+  revalidatePath("/studio/kits");
+  redirect("/studio/kits");
+}
+
+// ---------- Profile & plan ----------
+export async function updateSocials(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const { supabase, user } = await me();
+  const url = (k: string) => {
+    const v = str(fd, k);
+    return v || null;
+  };
+  for (const k of ["youtube", "soundcloud"]) {
+    const v = str(fd, k);
+    if (v && !/^https?:\/\//i.test(v)) return { error: `${k === "youtube" ? "YouTube" : "SoundCloud"} link must start with https://` };
+  }
+  const { error } = await supabase.from("producer_profiles").update({
+    stage_name: str(fd, "stage_name"),
+    city: str(fd, "city") || null,
+    bio: str(fd, "bio") || null,
+    instagram: url("instagram"),
+    youtube: url("youtube"),
+    soundcloud: url("soundcloud"),
+  }).eq("user_id", user.id);
+  if (error) return { error: errMsg(error) };
+  revalidatePath("/studio/profile");
+  return { ok: "Profile saved." };
+}
+
+export async function requestPro(): Promise<void> {
+  const { supabase } = await me();
+  await supabase.rpc("request_pro_plan");
+  revalidatePath("/pricing");
+  revalidatePath("/studio");
+}

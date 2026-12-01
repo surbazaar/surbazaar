@@ -8,7 +8,7 @@ import { type Track, TrackPlayButton, usePlayer } from "./player";
 export function Waveform({ track }: { track: Track }) {
   const el = useRef<HTMLDivElement>(null);
   const ws = useRef<WaveSurfer | null>(null);
-  const { current, audio, toggle } = usePlayer();
+  const { current, getAudio, toggle } = usePlayer();
   const isCurrent = current?.id === track.id;
 
   useEffect(() => {
@@ -31,17 +31,19 @@ export function Waveform({ track }: { track: Track }) {
 
   // Mirror the shared player's position onto the waveform.
   useEffect(() => {
+    const audio = getAudio();
     if (!audio || !isCurrent) return;
     const sync = () => ws.current?.setTime(audio.currentTime);
     audio.addEventListener("timeupdate", sync);
     return () => audio.removeEventListener("timeupdate", sync);
-  }, [audio, isCurrent]);
+  }, [getAudio, isCurrent]);
 
   // Clicking the waveform seeks the shared player.
   useEffect(() => {
     const w = ws.current;
     if (!w) return;
     const unsub = w.on("interaction", (t: number) => {
+      const audio = getAudio();
       if (!audio) return;
       if (!isCurrent) {
         toggle(track);
@@ -51,7 +53,7 @@ export function Waveform({ track }: { track: Track }) {
       }
     });
     return () => unsub();
-  }, [audio, isCurrent, toggle, track]);
+  }, [getAudio, isCurrent, toggle, track]);
 
   return (
     <div className="flex items-center gap-4">

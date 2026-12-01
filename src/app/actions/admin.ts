@@ -70,3 +70,21 @@ export async function setProducerTerms(_: ActionResult, fd: FormData) {
     s.from("producer_profiles").update({ commission_rate: rate, beat_limit: limit, founding: !!fd.get("founding"), status: str(fd, "status") }).eq("user_id", str(fd, "user_id")),
     "Producer updated.");
 }
+
+export async function reviewKit(_: ActionResult, fd: FormData) {
+  const approve = fd.get("decision") === "approve";
+  return run("/admin/kits", (s) =>
+    s.rpc("admin_review_kit", { p_kit: str(fd, "kit_id"), p_approve: approve, p_note: note(fd) }),
+    approve ? "Kit is live." : "Kit rejected.");
+}
+
+export async function featureBeat(_: ActionResult, fd: FormData) {
+  const days = Math.floor(Number(fd.get("days")));
+  return run("/admin/beats", (s) => s.rpc("admin_feature_beat", { p_beat: str(fd, "beat_id"), p_days: days }),
+    days > 0 ? `Featured for ${days} days.` : "No longer featured.");
+}
+
+export async function setPlan(_: ActionResult, fd: FormData) {
+  const plan = str(fd, "plan");
+  return run("/admin/producers", (s) => s.rpc("admin_set_plan", { p_user: str(fd, "user_id"), p_plan: plan }), `Plan set to ${plan}.`);
+}

@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Artwork } from "@/components/beat-card";
+import { Artwork, BEAT_SELECT, type BeatRow } from "@/components/beat-card";
+import { FollowButton, LikeButton } from "@/components/social";
+import { TrackList } from "@/components/track-list";
+import { messageUser } from "@/app/actions/social";
 import { ActionForm, Submit } from "@/components/forms";
 import { Waveform } from "@/components/waveform";
 import { addToCart, claimFree, reportBeat } from "@/app/actions/shop";
@@ -31,6 +34,14 @@ export default async function BeatPage({ params }: Props) {
   const r = await load((await params).id);
   if (!r) notFound();
   const { beat, user, profile } = r;
+  const { supabase } = await getSession();
+  const [{ count: likeCount }, myLike, myFollow, { count: followers }, { data: more }] = await Promise.all([
+    supabase.from("likes").select("*", { count: "exact", head: true }).eq("beat_id", beat.id),
+    user ? supabase.from("likes").select("beat_id").eq("user_id", user.id).eq("beat_id", beat.id).maybeSingle() : Promise.resolve({ data: null }),
+    user ? supabase.from("follows").select("producer_id").eq("follower_id", user.id).eq("producer_id", beat.producer_id).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from("follows").select("*", { count: "exact", head: true }).eq("producer_id", beat.producer_id),
+    supabase.from("beats").select(BEAT_SELECT).eq("producer_id", beat.producer_id).eq("status", "approved").neq("id", beat.id).order("plays", { ascending: false }).limit(5),
+  ]);
   const licences = (beat.beat_licences as { licence_type: LicenceType; price_pkr: number; enabled: boolean }[])
     .filter((l) => l.enabled)
     .sort((a, b) => LICENCE_ORDER.indexOf(a.licence_type) - LICENCE_ORDER.indexOf(b.licence_type));
@@ -61,6 +72,17 @@ export default async function BeatPage({ params }: Props) {
               {beat.producer.city && ` · ${beat.producer.city}`}
               {beat.producer.founding && <span className="badge ml-2 border-saffron/50 text-saffron">Founding producer</span>}
             </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <LikeButton beatId={beat.id} userId={user?.id ?? null} liked={!!myLike.data} count={likeCount ?? 0} />
+              <FollowButton producerId={beat.producer_id} userId={user?.id ?? null} following={!!myFollow.data} followers={followers ?? 0} />
+              {user && !isOwner && (
+                <form action={messageUser}>
+                  <input type="hidden" name="user_id" value={beat.producer_id} />
+                  <button className="btn-ghost">Message</button>
+                </form>
+              )}
+              <span className="text-xs text-muted">{beat.plays} plays</span>
+            </div>
           </div>
           {src ? (
             <Waveform track={{ id: beat.id, title: beat.title, producer: beat.producer.stage_name, src }} />
@@ -142,6 +164,16 @@ export default async function BeatPage({ params }: Props) {
         <div className="card p-4 text-sm">
           This is your beat. <Link href={`/studio/beats/${beat.id}`} className="link">Edit it in your studio</Link>.
         </div>
+      )}
+
+      {more && more.length > 0 && (
+        <section>
+          <div className="mb-3 flex items-end justify-between">
+            <h2 className="h-display text-2xl">More from {beat.producer.stage_name}</h2>
+            <Link href={`/p/${beat.producer.slug}`} className="text-sm text-muted hover:text-saffron">See all →</Link>
+          </div>
+          <TrackList beats={more as unknown as BeatRow[]} userId={user?.id ?? null} numbered={false} />
+        </section>
       )}
 
       <section className="grid gap-6 border-t border-line pt-8 text-sm text-muted md:grid-cols-2">
