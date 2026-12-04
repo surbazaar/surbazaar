@@ -28,7 +28,7 @@ export function BeatFields({ d = {} }: { d?: BeatDefaults }) {
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="label" htmlFor="bpm">BPM</label>
-            <input id="bpm" name="bpm" type="number" min={40} max={250} defaultValue={d.bpm ?? ""} className="input" />
+            <input id="bpm" name="bpm" type="number" min={0} max={300} defaultValue={d.bpm ?? ""} className="input" />
           </div>
           <div>
             <label className="label" htmlFor="musical_key">Key</label>

@@ -86,11 +86,15 @@ export async function requestPayout(_: ActionResult, fd: FormData): Promise<Acti
 export async function updateBeat(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const { supabase } = await me();
   const id = str(fd, "beat_id");
-  const bpm = Number(fd.get("bpm")) || null;
+  const bpmRaw = String(fd.get("bpm") ?? "").trim();
+  const bpm = bpmRaw === "" ? null : Math.round(Number(bpmRaw));
   const { data: files } = await supabase.from("beats").select("has_mp3, has_wav, has_stems").eq("id", id).single();
-  const needs: Record<string, ("has_mp3" | "has_wav" | "has_stems")[]> = {
-    basic: ["has_mp3"], premium: ["has_mp3", "has_wav"], unlimited: ["has_wav", "has_stems"], exclusive: ["has_wav", "has_stems"],
+  const needs: Record<string, ("has_mp3" | "has_wav")[]> = {
+    basic: ["has_mp3"], premium: ["has_mp3", "has_wav"], unlimited: ["has_wav"],
   };
+  if (fd.get("lic_exclusive") && !files?.has_wav && !files?.has_mp3) {
+    return { error: "The exclusive licence needs an untagged WAV or MP3 on this beat." };
+  }
   for (const [t, req] of Object.entries(needs)) {
     if (fd.get(`lic_${t}`) && req.some((k) => !files?.[k])) {
       return { error: `The ${t} licence needs files this beat doesn't have (${req.map((k) => k.slice(4)).join(", ")}).` };

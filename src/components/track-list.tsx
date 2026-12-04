@@ -58,7 +58,7 @@ export function TrackList({ beats, likedIds = [], userId = null, numbered = true
               {b.producer && <Link href={`/p/${b.producer.slug}`} className="truncate text-xs text-muted hover:text-sand">{b.producer.stage_name}</Link>}
             </div>
 
-            <div className="hidden w-20 text-xs text-muted lg:block">{b.bpm ? `${b.bpm} BPM` : ""}</div>
+            <div className="hidden w-20 text-xs text-muted lg:block">{b.bpm != null ? `${b.bpm} BPM` : ""}</div>
             <div className="hidden w-24 truncate text-xs text-muted lg:block">{b.musical_key ?? ""}</div>
             <div className="hidden w-48 gap-1 overflow-hidden md:flex">
               <Link href={`/beats?genre=${b.genre}`} className="badge shrink-0 hover:border-saffron">{genreLabel(b.genre)}</Link>

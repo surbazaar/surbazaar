@@ -91,7 +91,7 @@ export default async function BeatPage({ params }: Props) {
           )}
           <div className="flex flex-wrap gap-2">
             <span className="badge">{genreLabel(beat.genre)}</span>
-            {beat.bpm && <span className="badge">{beat.bpm} BPM</span>}
+            {beat.bpm != null && <span className="badge">{beat.bpm} BPM</span>}
             {beat.musical_key && <span className="badge">{beat.musical_key}</span>}
             {beat.moods.map((m: string) => <span key={m} className="badge">{m}</span>)}
             {beat.instruments.map((m: string) => <span key={m} className="badge">{m}</span>)}

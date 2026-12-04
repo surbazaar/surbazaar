@@ -7,11 +7,11 @@ import { BeatFields } from "@/components/beat-fields";
 import { LICENCE_ORDER, MASTER_FILENAMES, type LicenceType } from "@/lib/constants";
 
 // Files each licence needs before it can be offered.
-const NEEDS: Partial<Record<LicenceType, ("mp3" | "wav" | "stems")[]>> = {
+// Stems are always optional. Exclusive needs at least one master (WAV or MP3).
+const NEEDS: Partial<Record<LicenceType, ("mp3" | "wav")[]>> = {
   basic: ["mp3"],
   premium: ["mp3", "wav"],
-  unlimited: ["wav", "stems"],
-  exclusive: ["wav", "stems"],
+  unlimited: ["wav"],
 };
 
 const MIME: Record<string, string> = { mp3: "audio/mpeg", wav: "audio/wav", zip: "application/zip", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
@@ -53,8 +53,11 @@ export function UploadForm({ userId }: { userId: string }) {
     if (!licences.length) return setError("Offer at least one licence.");
     for (const l of licences) {
       if (l.licence_type !== "free" && l.price_pkr <= 0) return setError(`Set a price for the ${l.licence_type} licence.`);
+      if (l.licence_type === "exclusive" && !masters.wav && !masters.mp3) {
+        return setError("The exclusive licence needs an untagged WAV or MP3.");
+      }
       const missing = (NEEDS[l.licence_type] ?? []).filter((f) => !masters[f]);
-      if (missing.length) return setError(`The ${l.licence_type} licence needs: ${missing.map((m) => (m === "stems" ? "stems ZIP" : m.toUpperCase())).join(", ")}.`);
+      if (missing.length) return setError(`The ${l.licence_type} licence needs: ${missing.map((m) => m.toUpperCase()).join(", ")}.`);
     }
 
     setBusy(true);
@@ -87,7 +90,8 @@ export function UploadForm({ userId }: { userId: string }) {
       }
 
       setStatus("Saving beat…");
-      const bpm = Number(fd.get("bpm")) || null;
+      const bpmRaw = String(fd.get("bpm") ?? "").trim();
+      const bpm = bpmRaw === "" ? null : Math.round(Number(bpmRaw));
       const { error: be } = await supabase.from("beats").insert({
         id: beatId,
         producer_id: userId,
@@ -124,16 +128,31 @@ export function UploadForm({ userId }: { userId: string }) {
     }
   }
 
+  // Quick presets for the licence checkboxes rendered by BeatFields.
+  function preset(e: React.MouseEvent<HTMLButtonElement>, only: "exclusive" | "leases") {
+    const form = e.currentTarget.form;
+    if (!form) return;
+    for (const t of LICENCE_ORDER) {
+      const box = form.elements.namedItem(`lic_${t}`) as HTMLInputElement | null;
+      if (box) box.checked = only === "exclusive" ? t === "exclusive" : t !== "exclusive";
+    }
+  }
+
   return (
     <form onSubmit={onSubmit} className="card space-y-6 p-6">
       <BeatFields />
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted">Quick choice:</span>
+        <button type="button" onClick={(e) => preset(e, "exclusive")} className="btn-ghost px-3 py-1 text-xs">Sell exclusive only</button>
+        <button type="button" onClick={(e) => preset(e, "leases")} className="btn-ghost px-3 py-1 text-xs">Leases only (no exclusive)</button>
+      </div>
       <div className="space-y-3 border-t border-line pt-5">
         <span className="label">Files</span>
         <FileInput name="preview" label="Tagged preview MP3 (public, with your voice tag)" accept=".mp3,audio/mpeg" required />
         <FileInput name="artwork" label="Artwork (square JPG/PNG, optional)" accept="image/jpeg,image/png,image/webp" />
-        <FileInput name="mp3" label="Untagged MP3 (private — Basic & Premium)" accept=".mp3,audio/mpeg" />
+        <FileInput name="mp3" label="Untagged MP3 (private — Basic, Premium; or Exclusive)" accept=".mp3,audio/mpeg" />
         <FileInput name="wav" label="Untagged WAV (private — Premium, Unlimited, Exclusive)" accept=".wav,audio/wav" />
-        <FileInput name="stems" label="Stems as one ZIP (private — Unlimited & Exclusive)" accept=".zip,application/zip" />
+        <FileInput name="stems" label="Stems as one ZIP (optional — included with Unlimited & Exclusive if you add them)" accept=".zip,application/zip" />
         <p className="text-xs text-muted">Private files are only delivered to buyers through expiring links. Max 50 MB per file for now.</p>
       </div>
       <label className="flex items-start gap-2 text-sm text-muted">

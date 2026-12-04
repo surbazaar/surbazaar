@@ -58,8 +58,8 @@ export default async function BeatsPage({ searchParams }: { searchParams: Promis
         <Select name="instrument" label="Instrument" value={sp.instrument} options={INSTRUMENTS.map((m) => [m, m])} />
         <Select name="key" label="Key" value={sp.key} options={KEYS.map((m) => [m, m])} />
         <div className="flex gap-2">
-          <input name="bpm_min" type="number" min={40} max={250} placeholder="BPM min" defaultValue={sp.bpm_min} className="input w-24" aria-label="BPM min" />
-          <input name="bpm_max" type="number" min={40} max={250} placeholder="max" defaultValue={sp.bpm_max} className="input w-20" aria-label="BPM max" />
+          <input name="bpm_min" type="number" min={0} max={300} placeholder="BPM min" defaultValue={sp.bpm_min} className="input w-24" aria-label="BPM min" />
+          <input name="bpm_max" type="number" min={0} max={300} placeholder="max" defaultValue={sp.bpm_max} className="input w-20" aria-label="BPM max" />
         </div>
         {sp.sort && <input type="hidden" name="sort" value={sp.sort} />}
         <div className="flex gap-2">

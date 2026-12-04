@@ -77,20 +77,20 @@ export const LICENCES: Record<
   },
   unlimited: {
     name: "Unlimited lease",
-    files: "WAV + stems",
+    files: "WAV (+ stems if included)",
     range: [6000, 12000],
     summary: "No stream or video caps. Still non-exclusive.",
     terms: [
       "Non-exclusive: the producer may keep licensing the beat to others.",
       "One (1) commercial recording with unlimited streams, sales and videos.",
       "Live performances and broadcast allowed.",
-      "Includes track stems for mixing.",
+      "Includes track stems for mixing when the producer provides them.",
       "Credit required: \"Prod. by {producer}\".",
     ],
   },
   exclusive: {
     name: "Exclusive",
-    files: "WAV + stems",
+    files: "WAV/MP3 (+ stems if included)",
     range: [15000, 1000000],
     summary: "Full rights. The beat is removed from sale.",
     terms: [
