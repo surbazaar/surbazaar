@@ -9,7 +9,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   return (
     <div className="mx-auto max-w-sm">
       <h1 className="h-display text-3xl">Join SurBazaar</h1>
-      <p className="mt-2 text-sm text-muted">One account to buy licences. Producers apply to sell after signing up.</p>
+      <p className="mt-2 text-sm text-muted">One account to buy licences — and to sell your own beats whenever you want.</p>
       <ActionForm action={signUp} className="card mt-6 space-y-4 p-6">
         <input type="hidden" name="next" value={next} />
         <div>

@@ -77,7 +77,7 @@ export function AccountMenu({ name, email, role, producerStatus, signOut }: Prop
               </>
             ) : (
               <Link href="/sell" className={item}>
-                {producerStatus ? `Producer application (${producerStatus})` : "Become a producer"}
+                {producerStatus ? "Selling paused" : "Start selling"}
               </Link>
             )}
             {role === "admin" && <Link href="/admin" className={`${item} text-saffron`}>Admin panel</Link>}

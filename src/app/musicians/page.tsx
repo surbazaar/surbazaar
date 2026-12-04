@@ -5,7 +5,7 @@ import { getSession } from "@/lib/auth";
 
 export const metadata = { title: "Musicians" };
 
-type Musician = { user_id: string; slug: string; stage_name: string; city: string | null; avatar_path: string | null; founding: boolean; plan: string; followers: number; beats: number };
+type Musician = { user_id: string; slug: string; stage_name: string; city: string | null; avatar_path: string | null; founding: boolean; plan: string; verified: boolean; followers: number; beats: number };
 
 export default async function MusiciansPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q } = await searchParams;
@@ -41,6 +41,7 @@ export default async function MusiciansPage({ searchParams }: { searchParams: Pr
               <Link href={`/p/${m.slug}`} className="mt-3 max-w-full truncate font-semibold hover:text-saffron">{m.stage_name}</Link>
               <div className="text-xs text-muted">{m.city ?? "Pakistan"}</div>
               <div className="mt-1 flex flex-wrap justify-center gap-1">
+                {m.verified && <span className="badge border-teal/60 text-teal">✓ Verified</span>}
                 {m.plan === "pro" && <span className="badge border-saffron/50 text-saffron">PRO</span>}
                 {m.founding && <span className="badge border-teal/50 text-teal">Founding</span>}
               </div>

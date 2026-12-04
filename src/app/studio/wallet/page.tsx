@@ -11,7 +11,7 @@ export default async function WalletPage() {
   const { supabase, user } = await requireProducer();
   const [{ data: wallet }, { data: priv }, { data: payouts }, { data: entries }] = await Promise.all([
     supabase.rpc("wallet_summary"),
-    supabase.from("producer_private").select("*").eq("user_id", user.id).single(),
+    supabase.from("producer_private").select("*").eq("user_id", user.id).maybeSingle(),
     supabase.from("payouts").select("*").eq("producer_id", user.id).order("created_at", { ascending: false }),
     supabase.from("wallet_entries").select("*").eq("producer_id", user.id).order("created_at", { ascending: false }).limit(50),
   ]);
@@ -38,6 +38,9 @@ export default async function WalletPage() {
             <option value="easypaisa">Easypaisa</option>
             <option value="bank">Bank account (IBAN)</option>
           </select>
+          <p className="text-xs text-muted">Needed before your first withdrawal. Only you and SurBazaar admins can see this.</p>
+          <input name="legal_name" defaultValue={priv?.legal_name ?? ""} placeholder="Full name (as on CNIC)" className="input" required />
+          <input name="cnic" defaultValue={priv?.cnic ?? ""} placeholder="CNIC 42101-1234567-1" className="input" required />
           <input name="payout_account_title" defaultValue={priv?.payout_account_title ?? ""} placeholder="Account title" className="input" />
           <input name="payout_account" defaultValue={priv?.payout_account ?? ""} placeholder="Wallet number / IBAN" className="input" required />
           <input name="phone" defaultValue={priv?.phone ?? ""} placeholder="Mobile" className="input" required />

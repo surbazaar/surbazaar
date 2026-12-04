@@ -118,8 +118,8 @@ export function UploadForm({ userId }: { userId: string }) {
       const { error: le } = await supabase.from("beat_licences").insert(licences.map((l) => ({ ...l, beat_id: beatId })));
       if (le) throw new Error(le.message);
 
-      setStatus("Done! Your beat is in the review queue.");
-      router.push("/studio");
+      setStatus("Done! Your beat is live.");
+      router.push(`/beats/${beatId}`);
       router.refresh();
     } catch (err) {
       // Best-effort cleanup of files from a failed upload
@@ -164,7 +164,7 @@ export function UploadForm({ userId }: { userId: string }) {
       </label>
       {error && <p className="text-sm text-henna">{error}</p>}
       {status && <p className="text-sm text-teal">{status}</p>}
-      <button type="submit" disabled={busy} className="btn-primary">{busy ? "Uploading…" : "Submit for review"}</button>
+      <button type="submit" disabled={busy} className="btn-primary">{busy ? "Uploading…" : "Publish beat"}</button>
     </form>
   );
 }

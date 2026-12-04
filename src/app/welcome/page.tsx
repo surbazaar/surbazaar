@@ -32,12 +32,12 @@ export default async function WelcomePage() {
           <p className="mt-2 text-sm text-muted">
             {producer
               ? producer.status === "approved"
-                ? "You're approved. Upload beats and track your sales."
-                : `Your producer application is ${producer.status}. You can view or update it.`
-              : "Apply with a sample beat. Keep 80% of every sale, paid to JazzCash, Easypaisa or bank."}
+                ? "Upload beats and track your sales."
+                : "Selling is paused on your account."
+              : "Start selling in a minute — no approval. Keep 80% of every sale, paid to JazzCash, Easypaisa or bank."}
           </p>
           <span className="btn-ghost mt-5">
-            {producer?.status === "approved" ? "Open studio →" : producer ? "View application →" : "Apply as a producer →"}
+            {producer?.status === "approved" ? "Open studio →" : producer ? "Learn more →" : "Start selling →"}
           </span>
         </Link>
       </div>

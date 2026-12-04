@@ -66,8 +66,8 @@ export default async function AccountPage() {
         <h2 className="h-display text-2xl">Selling on SurBazaar</h2>
         {!producer ? (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-sm text-muted">Make beats? Apply with a sample beat and keep 80% of every sale.</p>
-            <Link href="/sell" className="btn-primary">Become a producer</Link>
+            <p className="text-sm text-muted">Make beats? Start selling instantly and keep 80% of every sale.</p>
+            <Link href="/sell" className="btn-primary">Start selling</Link>
           </div>
         ) : producer.status === "approved" ? (
           <div className="mt-4 space-y-4">
@@ -87,9 +87,8 @@ export default async function AccountPage() {
           </div>
         ) : (
           <div className="mt-3 space-y-3 text-sm">
-            <p className="flex items-center gap-2">Application: <StatusBadge status={producer.status} /></p>
+            <p className="flex items-center gap-2">Seller account: <StatusBadge status={producer.status} /></p>
             {producer.review_note && <p className="text-muted">Note from our team: {producer.review_note}</p>}
-            <Link href="/sell" className="btn-ghost">{producer.status === "rejected" ? "Update & resubmit" : "View application"}</Link>
           </div>
         )}
       </div>

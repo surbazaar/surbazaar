@@ -29,7 +29,7 @@ export async function reviewBeat(_: ActionResult, fd: FormData) {
   const approve = fd.get("decision") === "approve";
   return run("/admin/beats", (s) =>
     s.rpc("admin_review_beat", { p_beat: str(fd, "beat_id"), p_approve: approve, p_note: note(fd) }),
-    approve ? "Beat is live." : "Beat rejected.");
+    approve ? "Beat restored." : "Beat taken down.");
 }
 
 export async function orderAction(_: ActionResult, fd: FormData) {
@@ -75,7 +75,7 @@ export async function reviewKit(_: ActionResult, fd: FormData) {
   const approve = fd.get("decision") === "approve";
   return run("/admin/kits", (s) =>
     s.rpc("admin_review_kit", { p_kit: str(fd, "kit_id"), p_approve: approve, p_note: note(fd) }),
-    approve ? "Kit is live." : "Kit rejected.");
+    approve ? "Kit restored." : "Kit taken down.");
 }
 
 export async function featureBeat(_: ActionResult, fd: FormData) {
@@ -87,4 +87,10 @@ export async function featureBeat(_: ActionResult, fd: FormData) {
 export async function setPlan(_: ActionResult, fd: FormData) {
   const plan = str(fd, "plan");
   return run("/admin/producers", (s) => s.rpc("admin_set_plan", { p_user: str(fd, "user_id"), p_plan: plan }), `Plan set to ${plan}.`);
+}
+
+export async function setVerified(_: ActionResult, fd: FormData) {
+  const v = fd.get("verified") === "true";
+  return run("/admin/producers", (s) => s.rpc("admin_set_verified", { p_user: str(fd, "user_id"), p_verified: v }),
+    v ? "Producer verified." : "Verified badge removed.");
 }

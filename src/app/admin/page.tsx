@@ -9,9 +9,6 @@ export default async function AdminPage() {
   const { data: s } = await supabase.rpc("admin_stats");
   const st = (s ?? {}) as Record<string, number>;
   const cards: [string, string | number, string?][] = [
-    ["Producers waiting", st.producers_pending, "/admin/producers"],
-    ["Beats to review", st.beats_pending, "/admin/beats"],
-    ["Kits to review", st.kits_pending, "/admin/kits"],
     ["Pro plan requests", st.pro_requests, "/admin/producers?status=approved"],
     ["Orders awaiting payment", st.orders_pending, "/admin/orders"],
     ["Payouts requested", money(st.payouts_requested), "/admin/payouts"],

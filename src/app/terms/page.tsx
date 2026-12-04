@@ -30,7 +30,8 @@ export default function TermsPage() {
         <h2 className="text-lg font-semibold text-sand">Takedowns and disputes</h2>
         <p className="mt-2">
           Use the &quot;Report this beat&quot; link on any beat page. We review reports within 48 hours and may remove a
-          beat while we investigate. Buyers affected by a confirmed claim are refunded.
+          beat while we investigate. Uploads go live without pre-approval, so breaking these rules can lead to
+          takedowns, suspension and held earnings. Buyers affected by a confirmed claim are refunded.
         </p>
       </section>
       <section>

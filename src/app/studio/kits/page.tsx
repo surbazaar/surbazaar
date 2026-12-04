@@ -24,7 +24,7 @@ export default async function StudioKitsPage() {
                 <tr key={k.id}>
                   <td>
                     <Link href={`/studio/kits/${k.id}`} className="link">{k.title}</Link>
-                    {k.review_note && <div className="text-xs text-muted">Review note: {k.review_note}</div>}
+                    {k.review_note && <div className="text-xs text-muted">Taken down: {k.review_note}</div>}
                   </td>
                   <td>{KIT_TYPES[k.kit_type]}</td>
                   <td>{pkr(k.price_pkr)}</td>

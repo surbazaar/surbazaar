@@ -11,7 +11,7 @@ const PLANS = [
   },
   {
     id: "pro", name: "Pro", price: "PKR 1,500", per: "per month",
-    perks: ["Unlimited beat uploads", "Keep 90% of every sale", "PRO badge on your store and profile", "Priority review of new uploads", "Featured-slot discounts", "Everything in Free"],
+    perks: ["Unlimited beat uploads", "Keep 90% of every sale", "PRO badge on your store and profile", "Verified badge eligibility", "Featured-slot discounts", "Everything in Free"],
   },
 ];
 
@@ -50,7 +50,7 @@ export default async function PricingPage() {
                 {!user ? (
                   <Link href="/signup?next=/sell" className={plan.id === "pro" ? "btn-primary w-full" : "btn-ghost w-full"}>Get started</Link>
                 ) : !approved ? (
-                  <Link href="/sell" className={plan.id === "pro" ? "btn-primary w-full" : "btn-ghost w-full"}>Apply to sell first</Link>
+                  <Link href="/sell" className={plan.id === "pro" ? "btn-primary w-full" : "btn-ghost w-full"}>Start selling first</Link>
                 ) : plan.id === "pro" && p?.plan !== "pro" ? (
                   p?.pro_requested_at ? (
                     <p className="text-center text-sm text-teal">Request received — we&apos;ll message you with payment details.</p>

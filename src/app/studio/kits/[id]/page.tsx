@@ -22,7 +22,7 @@ export default async function EditKitPage({ params }: { params: Promise<{ id: st
         <StatusBadge status={kit.status} />
         <Link href={`/kits/${kit.id}`} className="link text-sm">View page</Link>
       </div>
-      {kit.review_note && <p className="card p-4 text-sm text-saffron">Review note: {kit.review_note}</p>}
+      {kit.review_note && <p className="card p-4 text-sm text-saffron">Taken down by SurBazaar: {kit.review_note}</p>}
       <ActionForm action={updateKit} className="card space-y-4 p-6">
         <input type="hidden" name="kit_id" value={kit.id} />
         <div className="grid gap-4 sm:grid-cols-2">

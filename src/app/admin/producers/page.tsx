@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { ActionForm, Submit } from "@/components/forms";
 import { StatusBadge } from "@/components/status";
-import { reviewProducer, setPlan, setProducerTerms } from "@/app/actions/admin";
+import { setPlan, setProducerTerms, setVerified } from "@/app/actions/admin";
 import { requireAdmin } from "@/lib/auth";
 import { date } from "@/lib/utils";
 
 export const metadata = { title: "Producers · Admin" };
 
 export default async function AdminProducers({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  const { status = "pending" } = await searchParams;
+  const { status = "approved" } = await searchParams;
   const { supabase } = await requireAdmin();
   const { data: producers, error: loadError } = await supabase
     .from("producer_profiles")
@@ -20,7 +20,7 @@ export default async function AdminProducers({ searchParams }: { searchParams: P
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        {["pending", "approved", "rejected", "suspended"].map((s) => (
+        {["approved", "suspended"].map((s) => (
           <Link key={s} href={`?status=${s}`} className={s === status ? "btn-primary" : "btn-ghost"}>{s}</Link>
         ))}
         <span className="ml-auto text-muted">Founding producers: {founding ?? 0} / 50</span>
@@ -32,6 +32,7 @@ export default async function AdminProducers({ searchParams }: { searchParams: P
           <div className="flex flex-wrap items-center gap-3">
             <h3 className="text-lg font-semibold">{p.stage_name}</h3>
             <StatusBadge status={p.status} />
+            {p.verified && <span className="badge border-teal/60 text-teal">✓ verified</span>}
             {p.founding && <span className="badge border-saffron/50 text-saffron">founding</span>}
             {p.plan === "pro" && <span className="badge border-saffron/50 text-saffron">PRO</span>}
             {p.pro_requested_at && p.plan !== "pro" && <span className="badge border-teal/60 text-teal">wants Pro since {date(p.pro_requested_at)}</span>}
@@ -45,20 +46,13 @@ export default async function AdminProducers({ searchParams }: { searchParams: P
             </div>
             <div>
               <div className="label">KYC & payout (private)</div>
-              <p>{p.private?.legal_name} · CNIC <span className="font-mono">{p.private?.cnic}</span></p>
+              {p.private?.cnic
+                ? <p>{p.private?.legal_name} · CNIC <span className="font-mono">{p.private?.cnic}</span></p>
+                : <p className="text-muted">CNIC not added yet (asked before first payout)</p>}
               <p>{p.private?.phone} · {p.private?.payout_method}: {p.private?.payout_account || "—"}</p>
             </div>
           </div>
-          {p.status === "pending" || p.status === "rejected" ? (
-            <ActionForm action={reviewProducer} className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-              <input type="hidden" name="user_id" value={p.user_id} />
-              <input name="note" placeholder="Note to producer (optional)" className="input max-w-sm" />
-              <label className="flex items-center gap-1 text-sm"><input type="checkbox" name="founding" defaultChecked={(founding ?? 0) < 50} className="accent-saffron" /> Founding (0% commission)</label>
-              <button name="decision" value="approve" className="btn-primary">Approve</button>
-              <button name="decision" value="reject" className="btn-danger">Reject</button>
-            </ActionForm>
-          ) : (
-            <ActionForm action={setProducerTerms} className="flex flex-wrap items-end gap-2 border-t border-line pt-3 text-sm">
+          <ActionForm action={setProducerTerms} className="flex flex-wrap items-end gap-2 border-t border-line pt-3 text-sm">
               <input type="hidden" name="user_id" value={p.user_id} />
               <label>Commission %<input name="commission" type="number" min={0} max={100} step={0.5} defaultValue={Number(p.commission_rate) * 100} className="input w-24" /></label>
               <label>Beat limit<input name="beat_limit" type="number" min={1} defaultValue={p.beat_limit} className="input w-24" /></label>
@@ -71,7 +65,6 @@ export default async function AdminProducers({ searchParams }: { searchParams: P
               <Submit className="btn-ghost">Save</Submit>
               <Link href={`/p/${p.slug}`} className="link ml-auto">Store</Link>
             </ActionForm>
-          )}
           {p.status === "approved" && (
             <ActionForm action={setPlan} className="flex flex-wrap items-center gap-2 text-sm">
               <input type="hidden" name="user_id" value={p.user_id} />
@@ -80,6 +73,16 @@ export default async function AdminProducers({ searchParams }: { searchParams: P
                 ? <button name="plan" value="free" className="btn-ghost px-3 py-1 text-xs">Move to Free</button>
                 : <button name="plan" value="pro" className="btn-primary px-3 py-1 text-xs">Activate Pro (paid)</button>}
               <span className="text-xs text-muted">Pro = unlimited uploads, 10% commission (founding keeps their rate).</span>
+            </ActionForm>
+          )}
+          {p.status === "approved" && (
+            <ActionForm action={setVerified} className="flex flex-wrap items-center gap-2 text-sm">
+              <input type="hidden" name="user_id" value={p.user_id} />
+              <input type="hidden" name="verified" value={String(!p.verified)} />
+              <button className={p.verified ? "btn-ghost px-3 py-1 text-xs" : "btn-primary px-3 py-1 text-xs"}>
+                {p.verified ? "Remove verified badge" : "Give verified badge"}
+              </button>
+              <span className="text-xs text-muted">For producers you&apos;ve confirmed are real (CNIC on file, consistent original work).</span>
             </ActionForm>
           )}
         </div>

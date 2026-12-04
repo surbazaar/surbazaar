@@ -47,7 +47,7 @@ export default async function StudioPage() {
                     <tr key={b.id}>
                       <td>
                         <Link href={`/studio/beats/${b.id}`} className="link">{b.title}</Link>
-                        {b.review_note && <div className="text-xs text-muted">Review note: {b.review_note}</div>}
+                        {b.review_note && <div className="text-xs text-muted">Taken down: {b.review_note}</div>}
                       </td>
                       <td>{genreLabel(b.genre)}</td>
                       <td>{prices.length ? pkr(Math.min(...prices)) : "Free"}</td>

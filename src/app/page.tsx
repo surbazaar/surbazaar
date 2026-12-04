@@ -62,7 +62,7 @@ export default async function Home() {
           <TrackList beats={trend} likedIds={likedIds} userId={user?.id ?? null} />
         ) : (
           <Empty>
-            The first tracks are being reviewed. <Link href="/sell" className="link">Producers: start selling</Link> and become a founding producer.
+            No tracks yet. <Link href="/sell" className="link">Producers: start selling</Link> — your beats go live the moment you upload.
           </Empty>
         )}
       </Section>

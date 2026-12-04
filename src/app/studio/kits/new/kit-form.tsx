@@ -75,7 +75,7 @@ export function KitUploadForm({ userId }: { userId: string }) {
         file_hash: hash,
       });
       if (ke) throw new Error(ke.message);
-      router.push("/studio/kits");
+      router.push(`/kits/${kitId}`);
       router.refresh();
     } catch (err) {
       for (const u of uploaded) await sb.storage.from(u.bucket).remove([u.path]);
@@ -130,7 +130,7 @@ export function KitUploadForm({ userId }: { userId: string }) {
       </label>
       {error && <p className="text-sm text-henna">{error}</p>}
       {status && <p className="text-sm text-teal">{status}</p>}
-      <button type="submit" disabled={busy} className="btn-primary">{busy ? "Uploading…" : "Submit for review"}</button>
+      <button type="submit" disabled={busy} className="btn-primary">{busy ? "Uploading…" : "Publish kit"}</button>
     </form>
   );
 }

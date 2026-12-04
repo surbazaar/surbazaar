@@ -21,7 +21,7 @@ export default async function ProducerPage({ params, searchParams }: Props) {
   const { supabase, user } = await getSession();
   const { data: p } = await supabase
     .from("producer_profiles")
-    .select("user_id, stage_name, city, bio, founding, plan, avatar_path, banner_path, instagram, youtube, soundcloud, created_at")
+    .select("user_id, stage_name, city, bio, founding, plan, verified, avatar_path, banner_path, instagram, youtube, soundcloud, created_at")
     .eq("slug", slug)
     .eq("status", "approved")
     .maybeSingle();
@@ -57,6 +57,7 @@ export default async function ProducerPage({ params, searchParams }: Props) {
           <div className="min-w-0 flex-1 pt-4">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="h-display truncate text-4xl">{p.stage_name}</h1>
+              {p.verified && <span className="badge border-teal/60 text-teal">✓ Verified</span>}
               {p.plan === "pro" && <span className="badge border-saffron/50 text-saffron">PRO</span>}
               {p.founding && <span className="badge border-teal/50 text-teal">Founding producer</span>}
             </div>

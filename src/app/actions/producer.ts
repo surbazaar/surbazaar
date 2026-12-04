@@ -19,33 +19,36 @@ const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 export async function applyProducer(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const { supabase, user } = await me();
   if (!fd.get("agree")) return { error: "You must accept the producer agreement." };
-  const samples = [str(fd, "sample1"), str(fd, "sample2"), str(fd, "sample3")].filter(Boolean);
-  if (samples.length < 1) return { error: "Please share at least one link to a sample beat (SoundCloud, YouTube, Drive…)." };
-  if (samples.some((s) => !/^https?:\/\//i.test(s))) return { error: "Sample links must start with http:// or https://" };
+  const links = [str(fd, "sample1"), str(fd, "sample2"), str(fd, "sample3")].filter(Boolean);
+  if (links.some((s) => !/^https?:\/\//i.test(s))) return { error: "Links must start with http:// or https://" };
   const stage = str(fd, "stage_name");
+  if (stage.length < 2) return { error: "Enter your producer name." };
   const slug = slugify(str(fd, "slug") || stage);
   if (slug.length < 2) return { error: "Choose a store link with at least 2 letters." };
 
   const { data: existing } = await supabase.from("producer_profiles").select("user_id").eq("user_id", user.id).maybeSingle();
-  const profile = { user_id: user.id, stage_name: stage, slug, city: str(fd, "city") || null, bio: str(fd, "bio") || null, sample_links: samples };
+  const profile = { user_id: user.id, stage_name: stage, slug, city: str(fd, "city") || null, bio: str(fd, "bio") || null, sample_links: links };
   const { error } = existing
     ? await supabase.from("producer_profiles").update(profile).eq("user_id", user.id)
     : await supabase.from("producer_profiles").insert(profile);
   if (error) return { error: errMsg(error) };
 
+  // Payout / identity details are optional now and required before the first payout.
+  const cnic = str(fd, "cnic");
+  if (cnic && !/^[0-9]{5}-?[0-9]{7}-?[0-9]$/.test(cnic)) return { error: "CNIC must look like 42101-1234567-1." };
   const priv = {
     user_id: user.id,
-    legal_name: str(fd, "legal_name"),
-    cnic: str(fd, "cnic"),
-    phone: str(fd, "phone"),
+    legal_name: str(fd, "legal_name") || null,
+    cnic: cnic || null,
+    phone: str(fd, "phone") || null,
     payout_method: str(fd, "payout_method") || "jazzcash",
     payout_account_title: str(fd, "payout_account_title") || null,
     payout_account: str(fd, "payout_account") || null,
   };
   const { error: e2 } = await supabase.from("producer_private").upsert(priv, { onConflict: "user_id" });
   if (e2) return { error: errMsg(e2) };
-  revalidatePath("/sell");
-  return { ok: "Application submitted! We review new producers within 2–3 days." };
+  revalidatePath("/", "layout");
+  redirect(existing ? "/studio" : "/studio/upload?welcome=1");
 }
 
 export async function updateStore(_: ActionResult, fd: FormData): Promise<ActionResult> {
@@ -61,15 +64,19 @@ export async function updateStore(_: ActionResult, fd: FormData): Promise<Action
 
 export async function updatePayoutSettings(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const { supabase, user } = await me();
+  const cnic = str(fd, "cnic");
+  if (cnic && !/^[0-9]{5}-?[0-9]{7}-?[0-9]$/.test(cnic)) return { error: "CNIC must look like 42101-1234567-1." };
   const { error } = await supabase
     .from("producer_private")
-    .update({
-      payout_method: str(fd, "payout_method"),
+    .upsert({
+      user_id: user.id,
+      legal_name: str(fd, "legal_name") || null,
+      cnic: cnic || null,
+      payout_method: str(fd, "payout_method") || "jazzcash",
       payout_account_title: str(fd, "payout_account_title") || null,
       payout_account: str(fd, "payout_account") || null,
-      phone: str(fd, "phone"),
-    })
-    .eq("user_id", user.id);
+      phone: str(fd, "phone") || null,
+    }, { onConflict: "user_id" });
   if (error) return { error: errMsg(error) };
   revalidatePath("/studio/wallet");
   return { ok: "Payout details saved." };
@@ -128,7 +135,7 @@ export async function updateBeat(_: ActionResult, fd: FormData): Promise<ActionR
   }
   revalidatePath(`/studio/beats/${id}`);
   revalidatePath("/studio");
-  return { ok: "Saved. Edited beats go back to review before they're live again." };
+  return { ok: "Saved. Changes are live." };
 }
 
 export async function removeBeat(fd: FormData) {
@@ -187,7 +194,7 @@ export async function updateKit(_: ActionResult, fd: FormData): Promise<ActionRe
   if (error) return { error: errMsg(error) };
   revalidatePath(`/studio/kits/${id}`);
   revalidatePath("/studio/kits");
-  return { ok: "Saved. Edited kits go back to review before they're live again." };
+  return { ok: "Saved. Changes are live." };
 }
 
 export async function removeKit(fd: FormData) {

@@ -8,7 +8,7 @@ export default async function UploadPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <h1 className="h-display text-3xl">Upload a beat</h1>
-      <p className="text-sm text-muted">Every upload is checked by our team before it goes live (usually within 24 hours).</p>
+      <p className="text-sm text-muted">Your beat goes live as soon as the upload finishes. Uploads that break the content rules are taken down.</p>
       <UploadForm userId={user.id} />
     </div>
   );

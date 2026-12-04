@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { genreLabel, MASTER_FILENAMES } from "@/lib/constants";
 import { date, pkr, publicUrl } from "@/lib/utils";
 
-export const metadata = { title: "Beat review · Admin" };
+export const metadata = { title: "Uploads · Admin" };
 
 export default async function AdminBeats({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = await searchParams;
@@ -14,9 +14,9 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
   const { data: beats } = await supabase
     .from("beats")
     .select("*, producer:producer_profiles!beats_producer_id_fkey(stage_name, slug), beat_licences(licence_type, price_pkr, enabled)")
-    .eq("status", "pending")
-    .order("updated_at")
-    .limit(30);
+    .in("status", ["approved", "rejected"])
+    .order("created_at", { ascending: false })
+    .limit(40);
 
   // Signed links so the reviewer can check the untagged masters.
   const signed = new Map<string, string>();
@@ -31,15 +31,16 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
     <div className="space-y-4">
       <Tabs active="pending" />
       <p className="text-sm text-muted">
-        Checklist: clean mix level, no clipping, voice tag on the preview, tags correct, no recognisable commercial samples,
-        AI use declared. Search a distinctive part on Shazam/YouTube if in doubt.
+        Uploads go live instantly. Spot-check new ones here: voice tag on the preview, correct tags, no recognisable
+        commercial samples, AI use declared. Take down anything that breaks the rules — the producer sees your note.
       </p>
-      {!beats?.length && <p className="card p-8 text-center text-muted">Queue is empty 🎉</p>}
+      {!beats?.length && <p className="card p-8 text-center text-muted">No uploads yet.</p>}
       {beats?.map((b) => (
         <div key={b.id} className="card space-y-3 p-5">
           <div className="flex flex-wrap items-baseline gap-3">
             <Link href={`/beats/${b.id}`} className="text-lg font-semibold hover:text-saffron">{b.title}</Link>
-            <span className="text-sm text-muted">by {b.producer?.stage_name} · {genreLabel(b.genre)} · {b.bpm ?? "?"} BPM · {date(b.updated_at)}</span>
+            <span className="text-sm text-muted">by {b.producer?.stage_name} · {genreLabel(b.genre)} · {b.bpm ?? "?"} BPM · uploaded {date(b.created_at)}</span>
+            {b.status === "rejected" && <span className="badge border-henna/60 text-henna">taken down</span>}
             {b.ai_generated && <span className="badge border-teal/50 text-teal">AI: {b.ai_tool || "unspecified"}</span>}
           </div>
           {publicUrl(b.preview_path) && <audio controls preload="none" src={publicUrl(b.preview_path)!} className="w-full" />}
@@ -56,9 +57,17 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
           {b.tags.length > 0 && <p className="text-xs text-muted">Tags: {b.tags.join(", ")}</p>}
           <ActionForm action={reviewBeat} className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
             <input type="hidden" name="beat_id" value={b.id} />
-            <input name="note" placeholder="Note to producer (required when rejecting)" className="input max-w-md" />
-            <button name="decision" value="approve" className="btn-primary">Approve</button>
-            <button name="decision" value="reject" className="btn-danger">Reject</button>
+            {b.status === "rejected" ? (
+              <>
+                {b.review_note && <span className="text-sm text-muted">Reason: {b.review_note}</span>}
+                <button name="decision" value="approve" className="btn-ghost">Restore</button>
+              </>
+            ) : (
+              <>
+                <input name="note" placeholder="Reason (shown to the producer)" className="input max-w-md" />
+                <button name="decision" value="reject" className="btn-danger">Take down</button>
+              </>
+            )}
           </ActionForm>
         </div>
       ))}
@@ -69,7 +78,7 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
 function Tabs({ active }: { active: "pending" | "live" }) {
   return (
     <div className="flex gap-2 text-sm">
-      <Link href="/admin/beats" className={active === "pending" ? "btn-primary" : "btn-ghost"}>Waiting for review</Link>
+      <Link href="/admin/beats" className={active === "pending" ? "btn-primary" : "btn-ghost"}>Recent uploads</Link>
       <Link href="/admin/beats?tab=live" className={active === "live" ? "btn-primary" : "btn-ghost"}>Live beats & featuring</Link>
     </div>
   );
