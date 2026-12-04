@@ -10,9 +10,9 @@ export const metadata = { title: "Producers · Admin" };
 export default async function AdminProducers({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status = "pending" } = await searchParams;
   const { supabase } = await requireAdmin();
-  const { data: producers } = await supabase
+  const { data: producers, error: loadError } = await supabase
     .from("producer_profiles")
-    .select("*, private:producer_private(*), profile:profiles(email)")
+    .select("*, private:producer_private(*), profile:profiles!producer_profiles_user_id_fkey(email)")
     .eq("status", status)
     .order("created_at");
   const { count: founding } = await supabase.from("producer_profiles").select("*", { count: "exact", head: true }).eq("founding", true);
@@ -25,7 +25,8 @@ export default async function AdminProducers({ searchParams }: { searchParams: P
         ))}
         <span className="ml-auto text-muted">Founding producers: {founding ?? 0} / 50</span>
       </div>
-      {!producers?.length && <p className="card p-8 text-center text-muted">Nothing here.</p>}
+      {loadError && <p className="card border-henna/60 p-4 text-sm text-henna">Could not load producers: {loadError.message}</p>}
+      {!loadError && !producers?.length && <p className="card p-8 text-center text-muted">Nothing here.</p>}
       {producers?.map((p) => (
         <div key={p.user_id} className="card space-y-3 p-5">
           <div className="flex flex-wrap items-center gap-3">

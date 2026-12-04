@@ -19,7 +19,7 @@ async function load(id: string) {
   const { supabase, user, profile } = await getSession();
   const { data: beat } = await supabase
     .from("beats")
-    .select("*, producer:producer_profiles(user_id, stage_name, slug, city, founding), beat_licences(licence_type, price_pkr, enabled)")
+    .select("*, producer:producer_profiles!beats_producer_id_fkey(user_id, stage_name, slug, city, founding), beat_licences(licence_type, price_pkr, enabled)")
     .eq("id", id)
     .maybeSingle();
   return beat ? { beat, user, profile } : null;

@@ -11,7 +11,7 @@ export default async function AdminReports() {
   const { supabase } = await requireAdmin();
   const { data: reports } = await supabase
     .from("reports")
-    .select("*, beat:beats(id, title, status, producer:producer_profiles(stage_name))")
+    .select("*, beat:beats(id, title, status, producer:producer_profiles!beats_producer_id_fkey(stage_name))")
     .eq("status", "open")
     .order("created_at");
 

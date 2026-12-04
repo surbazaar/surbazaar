@@ -13,7 +13,7 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
   if (tab === "live") return <LiveBeats supabase={supabase} />;
   const { data: beats } = await supabase
     .from("beats")
-    .select("*, producer:producer_profiles(stage_name, slug), beat_licences(licence_type, price_pkr, enabled)")
+    .select("*, producer:producer_profiles!beats_producer_id_fkey(stage_name, slug), beat_licences(licence_type, price_pkr, enabled)")
     .eq("status", "pending")
     .order("updated_at")
     .limit(30);
@@ -78,7 +78,7 @@ function Tabs({ active }: { active: "pending" | "live" }) {
 async function LiveBeats({ supabase }: { supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"] }) {
   const { data: beats } = await supabase
     .from("beats")
-    .select("id, title, plays, featured_until, published_at, producer:producer_profiles(stage_name)")
+    .select("id, title, plays, featured_until, published_at, producer:producer_profiles!beats_producer_id_fkey(stage_name)")
     .eq("status", "approved")
     .order("featured_until", { ascending: false, nullsFirst: false })
     .order("plays", { ascending: false })

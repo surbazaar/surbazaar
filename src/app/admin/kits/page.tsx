@@ -11,7 +11,7 @@ export default async function AdminKits() {
   const { supabase } = await requireAdmin();
   const { data: kits } = await supabase
     .from("sound_kits")
-    .select("*, producer:producer_profiles(stage_name, slug)")
+    .select("*, producer:producer_profiles!sound_kits_producer_id_fkey(stage_name, slug)")
     .eq("status", "pending")
     .order("updated_at")
     .limit(30);

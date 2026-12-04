@@ -22,7 +22,7 @@ export type BeatRow = {
 };
 
 export const BEAT_SELECT =
-  "id, title, genre, bpm, musical_key, moods, tags, plays, featured_until, preview_path, artwork_path, status, ai_generated, producer:producer_profiles(stage_name, slug, founding), beat_licences(licence_type, price_pkr, enabled)";
+  "id, title, genre, bpm, musical_key, moods, tags, plays, featured_until, preview_path, artwork_path, status, ai_generated, producer:producer_profiles!beats_producer_id_fkey(stage_name, slug, founding), beat_licences(licence_type, price_pkr, enabled)";
 
 export type KitRow = {
   id: string;
@@ -37,7 +37,7 @@ export type KitRow = {
 };
 
 export const KIT_SELECT =
-  "id, title, kit_type, genre, price_pkr, artwork_path, preview_path, plays, producer:producer_profiles(stage_name, slug)";
+  "id, title, kit_type, genre, price_pkr, artwork_path, preview_path, plays, producer:producer_profiles!sound_kits_producer_id_fkey(stage_name, slug)";
 
 export const KIT_TYPES: Record<string, string> = {
   drum_kit: "Drum kit", loop_kit: "Loop kit", one_shots: "One-shots", midi_kit: "MIDI kit",

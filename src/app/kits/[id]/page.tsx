@@ -15,7 +15,7 @@ export default async function KitPage({ params }: { params: Promise<{ id: string
   const { supabase, user } = await getSession();
   const { data: kit } = await supabase
     .from("sound_kits")
-    .select("*, producer:producer_profiles(user_id, stage_name, slug, city)")
+    .select("*, producer:producer_profiles!sound_kits_producer_id_fkey(user_id, stage_name, slug, city)")
     .eq("id", id)
     .maybeSingle();
   if (!kit) notFound();

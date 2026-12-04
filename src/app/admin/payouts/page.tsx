@@ -12,7 +12,7 @@ export default async function AdminPayouts({ searchParams }: { searchParams: Pro
   const { supabase } = await requireAdmin();
   const { data: payouts } = await supabase
     .from("payouts")
-    .select("*, producer:producer_profiles(stage_name, private:producer_private(legal_name, phone))")
+    .select("*, producer:producer_profiles!payouts_producer_id_fkey(stage_name, private:producer_private(legal_name, phone))")
     .eq("status", status)
     .order("created_at")
     .limit(200);
