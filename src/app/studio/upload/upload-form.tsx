@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { uploadResumable } from "@/lib/upload";
 import { BeatFields } from "@/components/beat-fields";
 import { LICENCE_ORDER, MASTER_FILENAMES, type LicenceType } from "@/lib/constants";
 
@@ -66,9 +67,10 @@ export function UploadForm({ userId }: { userId: string }) {
     const base = `${userId}/${beatId}`;
     const uploaded: { bucket: string; path: string }[] = [];
     const put = async (bucket: string, path: string, f: File) => {
-      setStatus(`Uploading ${f.name} (${(f.size / 1048576).toFixed(1)} MB)…`);
-      const { error } = await supabase.storage.from(bucket).upload(path, f, { contentType: MIME[ext(f)] ?? f.type, upsert: false });
-      if (error) throw new Error(`${f.name}: ${error.message}`);
+      const mb = (f.size / 1048576).toFixed(1);
+      setStatus(`Uploading ${f.name} (${mb} MB)… 0%`);
+      await uploadResumable(bucket, path, f, MIME[ext(f)] ?? f.type, (pct) =>
+        setStatus(`Uploading ${f.name} (${mb} MB)… ${pct}%`));
       uploaded.push({ bucket, path });
     };
 

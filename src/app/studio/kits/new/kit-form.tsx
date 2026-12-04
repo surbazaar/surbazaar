@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { uploadResumable } from "@/lib/upload";
 import { KIT_TYPES } from "@/components/beat-card";
 import { GENRES } from "@/lib/constants";
 
@@ -42,9 +43,9 @@ export function KitUploadForm({ userId }: { userId: string }) {
     const base = `${userId}/kits/${kitId}`;
     const uploaded: { bucket: string; path: string }[] = [];
     const put = async (bucket: string, path: string, f: File, type: string) => {
-      setStatus(`Uploading ${f.name} (${(f.size / 1048576).toFixed(1)} MB)…`);
-      const { error } = await sb.storage.from(bucket).upload(path, f, { contentType: type });
-      if (error) throw new Error(`${f.name}: ${error.message}`);
+      const mb = (f.size / 1048576).toFixed(1);
+      setStatus(`Uploading ${f.name} (${mb} MB)… 0%`);
+      await uploadResumable(bucket, path, f, type, (pct) => setStatus(`Uploading ${f.name} (${mb} MB)… ${pct}%`));
       uploaded.push({ bucket, path });
     };
     try {
