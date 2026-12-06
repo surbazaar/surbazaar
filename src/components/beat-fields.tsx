@@ -46,7 +46,7 @@ export function BeatFields({ d = {} }: { d?: BeatDefaults }) {
       </div>
       <div>
         <label className="label" htmlFor="description">Description</label>
-        <textarea id="description" name="description" rows={3} maxLength={2000} defaultValue={d.description ?? ""} className="input" />
+        <textarea id="description" name="description" rows={4} maxLength={2000} defaultValue={d.description ?? ""} className="input" placeholder="The vibe, what it fits (drill, qawwali flip, reels…), BPM notes, credits. Shown on the beat page." />
       </div>
       <div className="flex flex-wrap items-center gap-4 rounded-lg border border-line p-3 text-sm">
         <label className="flex items-center gap-2">

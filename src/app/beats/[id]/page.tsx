@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Artwork, BEAT_SELECT, BeatTile, beatTrack, type BeatRow } from "@/components/beat-card";
 import { FollowButton, LikeButton } from "@/components/social";
-import { messageUser } from "@/app/actions/social";
 import { ActionForm, Submit } from "@/components/forms";
 import { Waveform } from "@/components/waveform";
 import { claimFree, reportBeat } from "@/app/actions/shop";
@@ -15,7 +14,6 @@ import { Rail } from "@/components/discover";
 import { LicencePicker, type Offer } from "@/components/licence-picker";
 import type { ProducerTerms } from "@/lib/licence-terms";
 import { QueueShare } from "@/components/beat-actions";
-import { Comments, type CommentRow } from "@/components/comments";
 import { TrackPlayButton, type Track } from "@/components/player";
 
 type Props = { params: Promise<{ id: string }> };
@@ -41,14 +39,13 @@ export default async function BeatPage({ params }: Props) {
   if (!r) notFound();
   const { beat, user, profile } = r;
   const { supabase } = await getSession();
-  const [{ count: likeCount }, myLike, myFollow, { count: followers }, { data: more }, { data: related }, { data: comments }, { data: licenceTerms }] = await Promise.all([
+  const [{ count: likeCount }, myLike, myFollow, { count: followers }, { data: more }, { data: related }, { data: licenceTerms }] = await Promise.all([
     supabase.from("likes").select("*", { count: "exact", head: true }).eq("beat_id", beat.id),
     user ? supabase.from("likes").select("beat_id").eq("user_id", user.id).eq("beat_id", beat.id).maybeSingle() : Promise.resolve({ data: null }),
     user ? supabase.from("follows").select("producer_id").eq("follower_id", user.id).eq("producer_id", beat.producer_id).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from("follows").select("*", { count: "exact", head: true }).eq("producer_id", beat.producer_id),
     supabase.from("beats").select(BEAT_SELECT).eq("producer_id", beat.producer_id).eq("status", "approved").neq("id", beat.id).order("plays", { ascending: false }).limit(10),
     supabase.from("beats").select(BEAT_SELECT).eq("genre", beat.genre).eq("status", "approved").neq("id", beat.id).neq("producer_id", beat.producer_id).order("plays", { ascending: false }).limit(10),
-    supabase.rpc("beat_comments", { p_beat: beat.id, p_limit: 200 }),
     supabase.rpc("producer_licence_terms", { p_producer: beat.producer_id }),
   ]);
   const licences = (beat.beat_licences as { licence_type: LicenceType; price_pkr: number; enabled: boolean }[])
@@ -114,12 +111,6 @@ export default async function BeatPage({ params }: Props) {
 
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <FollowButton producerId={beat.producer_id} userId={user?.id ?? null} following={!!myFollow.data} followers={followers ?? 0} small />
-            {user && !isOwner && (
-              <form action={messageUser}>
-                <input type="hidden" name="user_id" value={beat.producer_id} />
-                <button className="btn-ghost px-3 py-1 text-xs">Message</button>
-              </form>
-            )}
           </div>
 
           <div className="mt-6 border-t border-white/[0.07] pt-5">
@@ -140,13 +131,6 @@ export default async function BeatPage({ params }: Props) {
                 {beat.instruments.map((m: string) => <Link key={`i${m}`} href={`/feed?c=new&inst=${encodeURIComponent(m)}`} className="rounded-full bg-white/[0.07] px-3 py-1 text-xs font-bold hover:bg-white/[0.14]">{m}</Link>)}
               </div>
               {beat.ai_generated && <p className="mt-3 text-xs text-teal">AI-assisted{beat.ai_tool ? ` (${beat.ai_tool})` : ""}</p>}
-            </div>
-          )}
-
-          {beat.description && (
-            <div className="mt-6 border-t border-white/[0.07] pt-5">
-              <h3 className="label">About</h3>
-              <p className="mt-2 text-sm whitespace-pre-line text-muted">{beat.description}</p>
             </div>
           )}
 
@@ -171,12 +155,25 @@ export default async function BeatPage({ params }: Props) {
           </div>
         </aside>
 
-        {/* ---------- Right: preview, licensing, rails, comments ---------- */}
+        {/* ---------- Right: preview, description, licensing, rails ---------- */}
         <div className="min-w-0 space-y-8">
           {track && (
             <div className="card p-5">
               <Waveform track={{ id: beat.id, title: beat.title, producer: beat.producer.stage_name, src: track.src }} />
             </div>
+          )}
+
+          {(beat.description || isOwner) && (
+            <section className="card p-6">
+              <h2 className="text-xl font-bold">Description</h2>
+              {beat.description ? (
+                <p className="mt-3 text-[15px] leading-relaxed whitespace-pre-line text-sand/90">{beat.description}</p>
+              ) : (
+                <p className="mt-3 text-sm text-muted">
+                  No description yet. <Link href={`/studio/beats/${beat.id}`} className="link">Add one</Link> — tell buyers the vibe, what it&apos;s good for and any credits.
+                </p>
+              )}
+            </section>
           )}
 
           {live && !isOwner && (offers.length > 0 || free) && (
@@ -228,13 +225,6 @@ export default async function BeatPage({ params }: Props) {
             </section>
           )}
 
-          <Comments
-            beatId={beat.id}
-            comments={(comments ?? []) as CommentRow[]}
-            userId={user?.id ?? null}
-            canModerate={isOwner || profile?.role === "admin"}
-            signInHref={`/login?next=/beats/${beat.id}`}
-          />
         </div>
       </div>
     </div>
