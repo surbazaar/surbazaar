@@ -13,7 +13,8 @@ async function run(path: string, fn: (s: Awaited<ReturnType<typeof createClient>
   const { error } = await fn(supabase);
   if (error) return { error: errMsg(error) };
   revalidatePath(path);
-  revalidatePath("/admin");
+  // Takedowns, restores and approvals change what the public sees, so refresh every page.
+  revalidatePath("/", "layout");
   return { ok };
 }
 
@@ -114,6 +115,7 @@ export async function strikeItem(_: ActionResult, fd: FormData) {
   revalidatePath("/admin/beats");
   revalidatePath("/admin/kits");
   revalidatePath("/admin/reports");
+  revalidatePath("/", "layout");
   return { ok: Number(data) >= 3 ? "Strike 3 — seller suspended and all items removed." : `Taken down. Seller now has ${data} strike(s).` };
 }
 

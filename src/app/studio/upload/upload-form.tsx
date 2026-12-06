@@ -71,7 +71,7 @@ export function UploadForm({ userId }: { userId: string }) {
     }));
     if (!licences.length) return setError("Offer at least one licence.");
     for (const l of licences) {
-      if (l.licence_type !== "free" && l.price_pkr <= 0) return setError(`Set a price for the ${l.licence_type} licence.`);
+      if (l.licence_type !== "free" && l.price_pkr < 100) return setError(`Set a price for the ${l.licence_type} licence (at least PKR 100).`);
       const cap = PRICE_CAPS[l.licence_type as keyof typeof PRICE_CAPS];
       if (cap && l.price_pkr > cap) return setError(`The ${l.licence_type} licence can be at most PKR ${cap.toLocaleString()}.`);
       if (l.licence_type === "exclusive" && !masters.wav && !masters.mp3) {

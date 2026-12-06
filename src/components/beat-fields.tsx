@@ -1,3 +1,4 @@
+import { PriceInput } from "@/components/price-input";
 import { GENRES, INSTRUMENTS, KEYS, LICENCE_ORDER, LICENCES, MOODS, type LicenceType } from "@/lib/constants";
 
 export type BeatDefaults = {
@@ -5,8 +6,6 @@ export type BeatDefaults = {
   tags?: string[]; bpm?: number | null; musical_key?: string | null; ai_generated?: boolean; ai_tool?: string | null;
   licences?: { licence_type: LicenceType; price_pkr: number; enabled: boolean }[];
 };
-
-const DEFAULT_PRICES: Record<LicenceType, number> = { free: 0, basic: 800, premium: 2000, unlimited: 4000, exclusive: 6000 };
 
 /** Metadata + licence fields shared by upload and edit forms. */
 export function BeatFields({ d = {} }: { d?: BeatDefaults }) {
@@ -72,12 +71,7 @@ export function BeatFields({ d = {} }: { d?: BeatDefaults }) {
                   </span>
                 </label>
                 {t !== "free" ? (
-                  <div className="flex items-center gap-2">
-                    <input name={`price_${t}`} type="number" min={100} max={info.range[1]} step={50} defaultValue={Math.min(l?.price_pkr ?? DEFAULT_PRICES[t], info.range[1])} className="input w-32" />
-                    <span className="text-xs text-muted">
-                      max PKR {info.range[1].toLocaleString()}
-                    </span>
-                  </div>
+                  <PriceInput name={`price_${t}`} max={info.range[1]} initial={l?.price_pkr} />
                 ) : (
                   <span className="text-xs text-muted">Tagged preview, credit required</span>
                 )}

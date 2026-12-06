@@ -127,7 +127,7 @@ export async function updateBeat(_: ActionResult, fd: FormData): Promise<ActionR
   for (const t of LICENCE_ORDER as LicenceType[]) {
     const enabled = !!fd.get(`lic_${t}`);
     const price = t === "free" ? 0 : Math.floor(Number(fd.get(`price_${t}`)) || 0);
-    if (enabled && t !== "free" && price <= 0) return { error: `Set a price for the ${t} licence.` };
+    if (enabled && t !== "free" && price < 100) return { error: `Set a price for the ${t} licence (at least PKR 100).` };
     const cap = PRICE_CAPS[t as keyof typeof PRICE_CAPS];
     if (enabled && cap && price > cap) return { error: `The ${t} licence can be at most PKR ${cap.toLocaleString()}.` };
     const { error: le } = enabled

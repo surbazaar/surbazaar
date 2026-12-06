@@ -40,11 +40,11 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
       </ActionForm>
       {!beats?.length && <p className="rounded-3xl border border-dashed border-white/10 bg-white/[0.015] p-10 text-center text-muted">No uploads yet.</p>}
       {beats?.map((b) => (
-        <div key={b.id} className="card space-y-3 p-5">
+        <div key={b.id} className={`card space-y-3 p-5 ${b.status === "rejected" || b.status === "removed" ? "border-henna/30 opacity-70" : ""}`}>
           <div className="flex flex-wrap items-baseline gap-3">
             <Link href={`/beats/${b.id}`} className="text-lg font-semibold hover:text-saffron">{b.title}</Link>
             <span className="text-sm text-muted">by {b.producer?.stage_name} · {genreLabel(b.genre)} · {b.bpm ?? "?"} BPM · uploaded {date(b.created_at)}</span>
-            {(b.status === "rejected" || b.status === "removed") && <span className="badge border-henna/60 text-henna">taken down</span>}
+            {(b.status === "rejected" || b.status === "removed") && <span className="badge border-henna/60 bg-henna/10 font-semibold text-henna">Taken down — hidden from the site</span>}
             {b.fp_checked_at
               ? b.fp_match_beat
                 ? <Link href={`/beats/${b.fp_match_beat}`} className="badge border-henna/60 text-henna">audio {Math.round((b.fp_score ?? 0) * 100)}% like another beat ↗</Link>
