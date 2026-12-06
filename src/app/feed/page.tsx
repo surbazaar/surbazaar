@@ -4,7 +4,7 @@ import { FilterMenu, Rail, Toast } from "@/components/discover";
 import { EmptyState } from "@/components/page-header";
 import type { Track } from "@/components/player";
 import { TrackList } from "@/components/track-list";
-import { requireUser } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 import { GENRES, INSTRUMENTS, KEYS, LICENCES, MOODS, genreLabel, type LicenceType } from "@/lib/constants";
 
 export const metadata = { title: "Feed" };
@@ -45,13 +45,13 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   const view = sp.view === "list" ? "list" : "grid";
   const range = RANGES.find((r) => r[0] === sp.range) ?? RANGES[0];
   const since = sinceIso(range[2]);
-  const { supabase, user } = await requireUser("/feed");
+  const { supabase, user } = await getSession();
 
   const [{ data: poolData }, { data: me }, { data: follows }, { data: likes }, chart] = await Promise.all([
     supabase.from("beats").select(`${BEAT_SELECT}, instruments, published_at, producer_id`).eq("status", "approved").order("published_at", { ascending: false }).limit(400),
-    supabase.from("profiles").select("fav_genres, fav_tags").eq("id", user.id).single(),
-    supabase.from("follows").select("producer_id").eq("follower_id", user.id),
-    supabase.from("likes").select("beat_id").eq("user_id", user.id),
+    user ? supabase.from("profiles").select("fav_genres, fav_tags").eq("id", user.id).single() : Promise.resolve({ data: null }),
+    user ? supabase.from("follows").select("producer_id").eq("follower_id", user.id) : Promise.resolve({ data: [] as { producer_id: string }[] }),
+    user ? supabase.from("likes").select("beat_id").eq("user_id", user.id) : Promise.resolve({ data: [] as { beat_id: string }[] }),
     since ? supabase.rpc("chart_plays", { p_since: since, p_limit: 400 }) : Promise.resolve({ data: null }),
   ]);
   const pool = (poolData ?? []) as unknown as BeatRow[];
@@ -128,7 +128,9 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
       <section>
         <div className="mb-5 flex items-end justify-between gap-4">
           <h1 className="h-display text-3xl sm:text-4xl">{catLabel}</h1>
-          <Link href="/onboarding?edit=1" className="text-sm text-muted hover:text-saffron">Edit my taste</Link>
+          {user
+            ? <Link href="/onboarding?edit=1" className="text-sm text-muted hover:text-saffron">Edit my taste</Link>
+            : <Link href="/signup?next=/feed" className="btn-primary">Personalise my feed</Link>}
         </div>
         <Rail>
           {CATS.map((c) => {
@@ -186,10 +188,10 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         <FilterMenu label="Key" value={sp.key} options={opt("key", KEYS.map((k) => [k, k]))} />
         <div className="ml-auto flex items-center gap-2">
           {activeFilters.length > 0 && <Link href={link({ tag: undefined, genre: undefined, mood: undefined, inst: undefined, key: undefined, bpm: undefined, price: undefined, lic: undefined, liked: undefined, range: undefined })} scroll={false} className="text-sm text-muted hover:text-henna">Clear filters</Link>}
-          <Link href={link({ liked: sp.liked ? undefined : "1" })} scroll={false} title="Only liked tracks" aria-label="Only liked tracks" aria-pressed={!!sp.liked}
+          {user && <Link href={link({ liked: sp.liked ? undefined : "1" })} scroll={false} title="Only liked tracks" aria-label="Only liked tracks" aria-pressed={!!sp.liked}
             className={`grid h-9 w-9 place-items-center rounded-full border transition ${sp.liked ? "border-saffron bg-saffron text-ink" : "border-white/10 text-sand hover:border-saffron hover:text-saffron"}`}>
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill={sp.liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /></svg>
-          </Link>
+          </Link>}
           <div className="flex overflow-hidden rounded-lg border border-white/10">
             {(["list", "grid"] as const).map((v) => (
               <Link key={v} href={link({ view: v === "grid" ? undefined : "list" })} scroll={false} aria-label={`${v} view`} aria-pressed={view === v}
@@ -217,8 +219,10 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
             {shown.map((b) => <BeatTile key={b.id} beat={b} list={tracks} />)}
           </div>
         ) : (
-          <TrackList beats={shown} likedIds={likedIds} userId={user.id} />
+          <TrackList beats={shown} likedIds={likedIds} userId={user?.id ?? null} />
         )
+      ) : cat === "following" && !user ? (
+        <EmptyState title="Sign in to see who you follow" href="/login?next=/feed?c=following" cta="Sign in">New beats from producers you follow show up here.</EmptyState>
       ) : cat === "following" && followIds.size === 0 ? (
         <EmptyState title="You're not following anyone yet" href="/musicians" cta="Find musicians">Follow producers to see their new beats here.</EmptyState>
       ) : (
