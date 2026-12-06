@@ -8,7 +8,7 @@
 - [ ] Phone OTP needs an SMS provider (Twilio / local provider) if we want phone login
 - [ ] Google sign-in branding: pick Google Identity Services (free) or a custom domain
 - [ ] Have a Pakistani IP lawyer review the licence contract template before public launch
-- [ ] ArafaY account is unverified (2 beats) — verify via Studio → Verification if it's yours
+- [ ] Delete 11 leftover audio files of removed accounts: Supabase → Storage → `previews` (5) and `masters` (6) buckets
 
 ## Features still to build
 - [ ] Seller-side onboarding flow (BeatStars-style, like the buyer flow)
