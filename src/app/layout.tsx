@@ -10,7 +10,7 @@ import { getSession } from "@/lib/auth";
 import { signOut } from "@/app/actions/auth";
 
 export const metadata: Metadata = {
-  title: { default: "SurBazaar — Desi beats marketplace", template: "%s · SurBazaar" },
+  title: { default: "SurBazaar — Beats, licences & sound kits", template: "%s · SurBazaar" },
   description:
     "Buy and sell beats with clear licences and local payments. Desi hip-hop, Punjabi, Sufi fusion and more from vetted Pakistani producers.",
 };
@@ -104,7 +104,7 @@ function Footer() {
     <footer className="mt-24 border-t border-line pb-28">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 text-sm text-muted sm:grid-cols-3">
         <div>
-          <Logo tagline />
+          <Logo />
           <p className="mt-2">Original beats from Pakistani producers, licensed properly and paid for in PKR.</p>
         </div>
         <div className="space-y-1">
