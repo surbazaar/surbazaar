@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import "@fontsource-variable/unbounded";
+import "@fontsource-variable/manrope";
 import "./globals.css";
+import { Logo } from "@/components/logo";
 import { PlayerProvider } from "@/components/player";
 import { AccountMenu } from "@/components/account-menu";
 import { getSession } from "@/lib/auth";
 import { signOut } from "@/app/actions/auth";
 
 export const metadata: Metadata = {
-  title: { default: "SurBazaar — Pakistan's beat marketplace", template: "%s · SurBazaar" },
+  title: { default: "SurBazaar — Desi beats marketplace", template: "%s · SurBazaar" },
   description:
     "Buy and sell beats with clear licences and local payments. Desi hip-hop, Punjabi, Sufi fusion and more from vetted Pakistani producers.",
 };
@@ -37,9 +40,7 @@ async function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-ink/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-        <Link href="/" className="h-display shrink-0 text-2xl">
-          Sur<span className="text-saffron">Bazaar</span>
-        </Link>
+        <Logo />
         <nav className="hidden items-center gap-4 text-sm text-muted lg:flex">
           {nav.map(([h, l]) => <Link key={h} href={h} className="hover:text-sand">{l}</Link>)}
         </nav>
@@ -103,7 +104,7 @@ function Footer() {
     <footer className="mt-24 border-t border-line pb-28">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 text-sm text-muted sm:grid-cols-3">
         <div>
-          <div className="h-display text-xl text-sand">Sur<span className="text-saffron">Bazaar</span></div>
+          <Logo tagline />
           <p className="mt-2">Original beats from Pakistani producers, licensed properly and paid for in PKR.</p>
         </div>
         <div className="space-y-1">

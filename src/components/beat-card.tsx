@@ -67,10 +67,24 @@ export function Artwork({ path, title, className = "" }: { path: string | null; 
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={url} alt="" className={`aspect-square w-full object-cover ${className}`} />;
   }
-  const hue = [...title].reduce((a, c) => a + c.charCodeAt(0), 0) % 40;
+  // Generated cover in brand colours: angle and bar heights come from the title so each beat looks different.
+  const seed = [...title].reduce((acc, c) => (acc * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const angle = seed % 360;
+  const bars = Array.from({ length: 9 }, (_, i) => 25 + (((seed >> (i * 3)) & 7) * 9));
   return (
-    <div className={`ajrak grid aspect-square w-full place-items-center ${className}`} style={{ backgroundColor: `hsl(${20 + hue} 45% 14%)` }}>
-      <span className="h-display text-3xl text-saffron/70">{title.slice(0, 1).toUpperCase()}</span>
+    <div
+      className={`relative grid aspect-square w-full place-items-center overflow-hidden ${className}`}
+      style={{ background: `linear-gradient(${angle}deg, #1d1d1d, #0b0b0b 55%, #2a1504)` }}
+    >
+      <div className="absolute inset-0 ajrak opacity-60" />
+      <div className="relative flex h-1/2 items-center gap-[6%] px-[18%]">
+        {bars.map((h, i) => (
+          <span key={i} className="w-[7%] rounded-full bg-saffron/80" style={{ height: `${h}%` }} />
+        ))}
+      </div>
+      <span className="absolute bottom-[8%] left-[8%] max-w-[84%] truncate font-[family-name:var(--font-display)] text-[clamp(10px,4cqw,16px)] font-bold text-white/80">
+        {title}
+      </span>
     </div>
   );
 }
