@@ -31,19 +31,20 @@ async function afterAuth(next: string) {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Step 1 of "Continue with email": send a 6-digit code (also contains a sign-in link). */
-export async function sendCode(email: string, next: string): Promise<ActionResult> {
+export async function sendCode(email: string, next: string, captchaToken?: string): Promise<ActionResult> {
   email = email.trim().toLowerCase();
   if (!EMAIL_RE.test(email)) return { error: "Please enter a valid email address." };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true, emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(safeNext(next))}` },
+    options: { shouldCreateUser: true, captchaToken: captchaToken || undefined, emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(safeNext(next))}` },
   });
   if (error) {
     if (/rate limit|security purposes|too many/i.test(error.message)) {
       return { error: "We've sent too many emails just now. Please wait a minute and try again, or use your password." };
     }
     if (/fetch failed|network|timeout/i.test(error.message)) return { error: "Couldn't connect. Check your internet and try again." };
+    if (/captcha/i.test(error.message)) return { error: "Please complete the quick security check and try again." };
     return { error: error.message };
   }
   return { ok: "sent" };
@@ -67,6 +68,7 @@ export async function signIn(_: ActionResult, fd: FormData): Promise<ActionResul
   const { error } = await supabase.auth.signInWithPassword({
     email: String(fd.get("email") ?? "").trim(),
     password: String(fd.get("password") ?? ""),
+    options: { captchaToken: String(fd.get("cf-turnstile-response") ?? "") || undefined },
   });
   if (error) return { error: error.message === "Email not confirmed" ? "Please confirm your email first (check your inbox)." : "Wrong email or password." };
   redirect(await afterAuth(safeNext(fd.get("next"))));

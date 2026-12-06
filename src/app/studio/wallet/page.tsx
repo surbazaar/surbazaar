@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ActionForm, Submit } from "@/components/forms";
 import { StatusBadge } from "@/components/status";
 import { requestPayout, updatePayoutSettings } from "@/app/actions/producer";
@@ -9,17 +10,24 @@ export const metadata = { title: "Wallet" };
 
 export default async function WalletPage() {
   const { supabase, user } = await requireProducer();
-  const [{ data: wallet }, { data: priv }, { data: payouts }, { data: entries }] = await Promise.all([
+  const [{ data: wallet }, { data: priv }, { data: payouts }, { data: entries }, { data: verified }] = await Promise.all([
     supabase.rpc("wallet_summary"),
     supabase.from("producer_private").select("*").eq("user_id", user.id).maybeSingle(),
     supabase.from("payouts").select("*").eq("producer_id", user.id).order("created_at", { ascending: false }),
     supabase.from("wallet_entries").select("*").eq("producer_id", user.id).order("created_at", { ascending: false }).limit(50),
+    supabase.rpc("is_verified_seller", { p_user: user.id }),
   ]);
   const w = wallet?.[0] ?? { available_pkr: 0, on_hold_pkr: 0 };
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <div className="space-y-6">
+        {!verified && (
+          <div className="card flex flex-wrap items-center gap-3 border-saffron/50 p-5 text-sm">
+            <span className="flex-1"><b className="text-saffron">Verify your identity to withdraw.</b> Payouts only go to an account in the name on your CNIC.</span>
+            <Link href="/studio/verify" className="btn-primary">Verify now</Link>
+          </div>
+        )}
         <div className="card p-6">
           <div className="text-xs tracking-wide text-muted uppercase">Available to withdraw</div>
           <div className="mt-1 text-3xl font-semibold text-saffron">{money(w.available_pkr)}</div>

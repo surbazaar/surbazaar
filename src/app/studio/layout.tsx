@@ -9,6 +9,7 @@ const LINKS: [string, string][] = [
   ["/studio/sales", "Sales"],
   ["/studio/coupons", "Discount codes"],
   ["/studio/wallet", "Wallet & payouts"],
+  ["/studio/verify", "Verification"],
   ["/studio/profile", "Profile"],
   ["/pricing", "Plan"],
 ];

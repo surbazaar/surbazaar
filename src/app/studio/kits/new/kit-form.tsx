@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -79,7 +80,8 @@ export function KitUploadForm({ userId }: { userId: string }) {
       router.refresh();
     } catch (err) {
       for (const u of uploaded) await sb.storage.from(u.bucket).remove([u.path]);
-      setError(err instanceof Error ? err.message : "Upload failed");
+      const msg = err instanceof Error ? err.message : "Upload failed";
+      setError(msg.includes("VERIFY_REQUIRED") ? "VERIFY_REQUIRED" : msg);
       setStatus(null);
       setBusy(false);
     }
@@ -128,7 +130,12 @@ export function KitUploadForm({ userId }: { userId: string }) {
         <input type="checkbox" name="original" className="mt-1 accent-saffron" />
         I made or own the rights to every sound in this kit, and none are taken from other sample packs or songs.
       </label>
-      {error && <p className="text-sm text-henna">{error}</p>}
+      {error === "VERIFY_REQUIRED" ? (
+        <div className="rounded-2xl border border-saffron/50 bg-saffron/[0.07] p-4 text-sm">
+          <b className="text-saffron">You&apos;ve used your 3 free uploads.</b> Verify your identity to keep uploading.{" "}
+          <Link href="/studio/verify" className="link font-semibold">Verify now →</Link>
+        </div>
+      ) : error && <p className="text-sm text-henna">{error}</p>}
       {status && <p className="text-sm text-teal">{status}</p>}
       <button type="submit" disabled={busy} className="btn-primary">{busy ? "Uploading…" : "Publish kit"}</button>
     </form>

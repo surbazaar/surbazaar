@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/forms";
-import { featureBeat, reviewBeat } from "@/app/actions/admin";
+import { featureBeat, reviewBeat, runFingerprintSweep } from "@/app/actions/admin";
 import { requireAdmin } from "@/lib/auth";
 import { genreLabel, MASTER_FILENAMES } from "@/lib/constants";
 import { date, pkr, publicUrl } from "@/lib/utils";
@@ -14,7 +14,7 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
   const { data: beats } = await supabase
     .from("beats")
     .select("*, producer:producer_profiles!beats_producer_id_fkey(stage_name, slug), beat_licences(licence_type, price_pkr, enabled)")
-    .in("status", ["approved", "rejected"])
+    .in("status", ["approved", "rejected", "removed"])
     .order("created_at", { ascending: false })
     .limit(40);
 
@@ -34,13 +34,22 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
         Uploads go live instantly. Spot-check new ones here: voice tag on the preview, correct tags, no recognisable
         commercial samples, AI use declared. Take down anything that breaks the rules — the producer sees your note.
       </p>
+      <ActionForm action={runFingerprintSweep} className="flex items-center gap-3 text-sm">
+        <button className="btn-ghost">Run audio check on unchecked uploads</button>
+        <span className="text-muted">Normally runs automatically after each upload.</span>
+      </ActionForm>
       {!beats?.length && <p className="rounded-3xl border border-dashed border-white/10 bg-white/[0.015] p-10 text-center text-muted">No uploads yet.</p>}
       {beats?.map((b) => (
         <div key={b.id} className="card space-y-3 p-5">
           <div className="flex flex-wrap items-baseline gap-3">
             <Link href={`/beats/${b.id}`} className="text-lg font-semibold hover:text-saffron">{b.title}</Link>
             <span className="text-sm text-muted">by {b.producer?.stage_name} · {genreLabel(b.genre)} · {b.bpm ?? "?"} BPM · uploaded {date(b.created_at)}</span>
-            {b.status === "rejected" && <span className="badge border-henna/60 text-henna">taken down</span>}
+            {(b.status === "rejected" || b.status === "removed") && <span className="badge border-henna/60 text-henna">taken down</span>}
+            {b.fp_checked_at
+              ? b.fp_match_beat
+                ? <Link href={`/beats/${b.fp_match_beat}`} className="badge border-henna/60 text-henna">audio {Math.round((b.fp_score ?? 0) * 100)}% like another beat ↗</Link>
+                : <span className="badge border-teal/50 text-teal">audio check ✓</span>
+              : <span className="badge">audio not checked yet</span>}
             {b.ai_generated && <span className="badge border-teal/50 text-teal">AI: {b.ai_tool || "unspecified"}</span>}
           </div>
           {publicUrl(b.preview_path) && <audio controls preload="none" src={publicUrl(b.preview_path)!} className="w-full" />}
@@ -57,7 +66,7 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
           {b.tags.length > 0 && <p className="text-xs text-muted">Tags: {b.tags.join(", ")}</p>}
           <ActionForm action={reviewBeat} className="flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-3">
             <input type="hidden" name="beat_id" value={b.id} />
-            {b.status === "rejected" ? (
+            {b.status === "rejected" || b.status === "removed" ? (
               <>
                 {b.review_note && <span className="text-sm text-muted">Reason: {b.review_note}</span>}
                 <button name="decision" value="approve" className="btn-ghost">Restore</button>
@@ -66,6 +75,7 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
               <>
                 <input name="note" placeholder="Reason (shown to the producer)" className="input max-w-md" />
                 <button name="decision" value="reject" className="btn-danger">Take down</button>
+                <button name="decision" value="strike" className="btn-danger">Take down + strike</button>
               </>
             )}
           </ActionForm>

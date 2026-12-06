@@ -3,7 +3,7 @@ import { SubNav } from "@/components/sub-nav";
 import { requireAdmin } from "@/lib/auth";
 
 const LINKS: [string, string][] = [
-  ["/admin", "Overview"], ["/admin/producers", "Producers"], ["/admin/beats", "Uploads"], ["/admin/kits", "Kits"],
+  ["/admin", "Overview"], ["/admin/producers", "Producers"], ["/admin/verifications", "Verifications"], ["/admin/beats", "Uploads"], ["/admin/kits", "Kits"],
   ["/admin/orders", "Orders"], ["/admin/payouts", "Payouts"], ["/admin/reports", "Reports"], ["/admin/settings", "Payment settings"],
 ];
 

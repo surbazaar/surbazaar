@@ -11,10 +11,12 @@ export const metadata = { title: "Studio" };
 
 export default async function StudioPage() {
   const { supabase, user, producer } = await requireProducer();
-  const [{ data: beats }, { data: wallet }] = await Promise.all([
+  const [{ data: beats }, { data: wallet }, { data: allowRaw }] = await Promise.all([
     supabase.from("beats").select("id, title, genre, status, plays, review_note, created_at, beat_licences(price_pkr, enabled)").eq("producer_id", user.id).order("created_at", { ascending: false }),
     supabase.rpc("wallet_summary"),
+    supabase.rpc("upload_allowance"),
   ]);
+  const allow = allowRaw as { verified: boolean; verification: string | null; total: number; free_limit: number; strikes: number } | null;
   const w = wallet?.[0];
   const active = beats?.filter((b) => !["removed", "rejected"].includes(b.status)).length ?? 0;
 
@@ -26,6 +28,25 @@ export default async function StudioPage() {
         <Stat label="Lifetime earnings" value={money(w?.lifetime_pkr)} />
         <Stat label="Beats used" value={`${active} / ${producer.beat_limit}`} />
       </div>
+      {allow && !allow.verified && (
+        <div className={`card flex flex-wrap items-center gap-4 p-5 ${allow.total >= allow.free_limit ? "border-saffron/60" : ""}`}>
+          <div className="flex-1 text-sm">
+            {allow.verification === "pending" ? (
+              <><b className="text-saffron">Verification under review.</b> We&apos;ll unlock unlimited uploads and payouts once it&apos;s approved.</>
+            ) : allow.verification === "rejected" ? (
+              <><b className="text-henna">Verification needs changes.</b> Fix it to keep uploading and withdraw earnings.</>
+            ) : (
+              <><b className="text-saffron">{Math.min(allow.total, allow.free_limit)} of {allow.free_limit} free uploads used.</b> Verify your identity (CNIC + selfie) to upload more, withdraw earnings and get the ✓ badge.</>
+            )}
+          </div>
+          {allow.verification !== "pending" && <Link href="/studio/verify" className="btn-primary">Verify now</Link>}
+        </div>
+      )}
+      {!!allow?.strikes && (
+        <p className="card border-henna/50 p-4 text-sm text-henna">
+          You have {allow.strikes} of 3 strikes. A third strike suspends your account. <Link href="/studio/verify" className="underline">See why</Link>
+        </p>
+      )}
       {producer.founding && (
         <p className="card border-saffron/50 p-4 text-sm text-saffron">
           Founding producer: you pay {Number(producer.commission_rate) * 100}% commission.

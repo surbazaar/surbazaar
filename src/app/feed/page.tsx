@@ -70,18 +70,20 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     (favGenres.includes(b.genre) ? 3 : 0) +
     (b.tags ?? []).filter((t) => favTags.includes(t.toLowerCase())).length * 2 +
     (b.producer_id && followIds.has(b.producer_id) ? 3 : 0);
+  // Verified sellers get a small boost wherever we rank.
+  const boost = (b: BeatRow) => (b.producer?.verified ? 1 : 0);
 
   // Each category's list before the user's filters (also used for the circle artwork).
   const base: Record<string, BeatRow[]> = {
     new: [...pool].sort(newest),
     "for-you": (() => {
-      const matched = pool.filter((b) => score(b) > 0).sort((a, b) => score(b) - score(a) || byPlays(a, b));
-      return matched.length ? matched : [...pool].sort(byPlays);
+      const matched = pool.filter((b) => score(b) > 0).sort((a, b) => score(b) + boost(b) - score(a) - boost(a) || byPlays(a, b));
+      return matched.length ? matched : [...pool].sort((a, b) => boost(b) - boost(a) || byPlays(a, b));
     })(),
     top: since ? pool.filter((b) => chartPlays.has(b.id)).sort((a, b) => chartPlays.get(b.id)! - chartPlays.get(a.id)!) : [...pool].sort(byPlays),
     exclusive: pool.filter((b) => { const t = paidTypes(b); return t.length > 0 && t.every((x) => x === "exclusive"); }).sort(newest),
-    under: pool.filter((b) => { const p = fromPrice(b); return p != null && p < 1000; }).sort(byPlays),
-    free: pool.filter(isFree).sort(byPlays),
+    under: pool.filter((b) => { const p = fromPrice(b); return p != null && p < 1000; }).sort((a, b) => boost(b) - boost(a) || byPlays(a, b)),
+    free: pool.filter(isFree).sort((a, b) => boost(b) - boost(a) || byPlays(a, b)),
     following: pool.filter((b) => b.producer_id && followIds.has(b.producer_id)).sort(newest),
   };
   const forYouFallback = !pool.some((b) => score(b) > 0);

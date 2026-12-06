@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { sendCode, signIn, verifyCode } from "@/app/actions/auth";
 import { ActionForm, Submit } from "@/components/forms";
 import { LogoMark } from "@/components/logo";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/turnstile";
 import { createClient } from "@/lib/supabase/client";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,13 +15,14 @@ export function AuthFlow({ next, title, googleEnabled, linkError }: { next: stri
   const [step, setStep] = useState<"email" | "code" | "password">("email");
   const [error, setError] = useState<string | null>(linkError ? "That link has expired or was already used. Enter your email to get a new code." : null);
   const [pending, start] = useTransition();
-  const valid = EMAIL_RE.test(email.trim());
+  const [captcha, setCaptcha] = useState("");
+  const valid = EMAIL_RE.test(email.trim()) && (!TURNSTILE_SITE_KEY || !!captcha);
 
   const send = () => {
     if (!valid) return;
     setError(null);
     start(async () => {
-      const r = await sendCode(email, next);
+      const r = await sendCode(email, next, captcha);
       if (r?.error) setError(r.error);
       else setStep("code");
     });
@@ -59,6 +61,8 @@ export function AuthFlow({ next, title, googleEnabled, linkError }: { next: stri
                 <label className="mb-1.5 block text-sm font-semibold" htmlFor="password">Password</label>
                 <input id="password" name="password" type="password" required className="input" autoComplete="current-password" autoFocus />
               </div>
+              <input type="hidden" name="cf-turnstile-response" value={captcha} />
+              <Turnstile onToken={setCaptcha} />
               <Submit className="btn-primary w-full rounded-xl py-3">Sign in</Submit>
               <div className="flex justify-between text-sm">
                 <button type="button" onClick={() => setStep("email")} className="text-muted hover:text-sand">← Use a code instead</button>
@@ -69,6 +73,7 @@ export function AuthFlow({ next, title, googleEnabled, linkError }: { next: stri
             <form className="mt-6 space-y-3" onSubmit={(e) => { e.preventDefault(); send(); }}>
               <label className="block text-sm font-semibold" htmlFor="email">Email</label>
               <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Type your email" className="input py-3" autoComplete="email" autoFocus />
+              <Turnstile onToken={setCaptcha} />
               <button type="submit" disabled={!valid || pending} className="btn-primary w-full rounded-xl py-3 disabled:bg-white/[0.06] disabled:text-muted disabled:shadow-none">
                 {pending ? "Sending code…" : "Continue"}
               </button>
@@ -107,7 +112,7 @@ export function AuthFlow({ next, title, googleEnabled, linkError }: { next: stri
       </div>
 
       {step === "code" && (
-        <CodeModal email={email.trim().toLowerCase()} next={next} onClose={() => setStep("email")} onResend={() => sendCode(email, next)} />
+        <CodeModal email={email.trim().toLowerCase()} next={next} onClose={() => setStep("email")} onResend={() => sendCode(email, next, captcha)} />
       )}
     </div>
   );

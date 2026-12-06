@@ -26,6 +26,7 @@ export async function reviewProducer(_: ActionResult, fd: FormData) {
 }
 
 export async function reviewBeat(_: ActionResult, fd: FormData) {
+  if (fd.get("decision") === "strike") return strikeItem(_, fd);
   const approve = fd.get("decision") === "approve";
   return run("/admin/beats", (s) =>
     s.rpc("admin_review_beat", { p_beat: str(fd, "beat_id"), p_approve: approve, p_note: note(fd) }),
@@ -93,4 +94,36 @@ export async function setVerified(_: ActionResult, fd: FormData) {
   const v = fd.get("verified") === "true";
   return run("/admin/producers", (s) => s.rpc("admin_set_verified", { p_user: str(fd, "user_id"), p_verified: v }),
     v ? "Producer verified." : "Verified badge removed.");
+}
+
+export async function reviewVerification(_: ActionResult, fd: FormData) {
+  const approve = fd.get("decision") === "approve";
+  return run("/admin/verifications", (s) =>
+    s.rpc("admin_review_verification", { p_user: str(fd, "user_id"), p_approve: approve, p_note: note(fd) }),
+    approve ? "Seller verified." : "Sent back to the seller.");
+}
+
+export async function strikeItem(_: ActionResult, fd: FormData) {
+  const reason = str(fd, "note");
+  if (reason.length < 3) return { error: "Write the reason for the strike (the producer sees it)." };
+  const beat = str(fd, "beat_id") || null;
+  const kit = str(fd, "kit_id") || null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_strike", { p_beat: beat, p_kit: kit, p_reason: reason });
+  if (error) return { error: errMsg(error) };
+  revalidatePath("/admin/beats");
+  revalidatePath("/admin/kits");
+  revalidatePath("/admin/reports");
+  return { ok: Number(data) >= 3 ? "Strike 3 — seller suspended and all items removed." : `Taken down. Seller now has ${data} strike(s).` };
+}
+
+export async function runFingerprintSweep(): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  const { data: me } = await supabase.from("profiles").select("role").eq("id", auth.user?.id ?? "").maybeSingle();
+  if (me?.role !== "admin") return { error: "Admins only" };
+  const { sweep } = await import("@/lib/fingerprint");
+  const done = await sweep(supabase, 5);
+  revalidatePath("/admin/beats");
+  return { ok: done ? `Checked ${done} upload(s).` : "Nothing waiting to be checked." };
 }

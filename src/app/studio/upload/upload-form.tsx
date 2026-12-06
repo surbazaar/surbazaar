@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -65,6 +66,17 @@ export function UploadForm({ userId }: { userId: string }) {
 
     setBusy(true);
     const supabase = createClient();
+    // Check limits before sending any (possibly large) files.
+    const { data: allow } = await supabase.rpc("upload_allowance");
+    const a = allow as { can_upload: boolean; verified: boolean; total: number; free_limit: number; daily_cap: number; today: number } | null;
+    if (a && !a.can_upload) {
+      setBusy(false);
+      return setError(
+        !a.verified && a.total >= a.free_limit
+          ? "VERIFY_REQUIRED"
+          : `Daily upload limit reached (${a.daily_cap} per day). Try again tomorrow.`,
+      );
+    }
     const beatId = crypto.randomUUID();
     const base = `${userId}/${beatId}`;
     const uploaded: { bucket: string; path: string }[] = [];
@@ -120,13 +132,24 @@ export function UploadForm({ userId }: { userId: string }) {
       const { error: le } = await supabase.from("beat_licences").insert(licences.map((l) => ({ ...l, beat_id: beatId })));
       if (le) throw new Error(le.message);
 
-      setStatus("Done! Your beat is live.");
+      setStatus("Checking the audio against the catalogue…");
+      const fp = await fetch("/api/fingerprint", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ beatId }) })
+        .then((r) => r.json())
+        .catch(() => ({ result: "pending" })) as { result: string; matchTitle?: string };
+      if (fp.result === "duplicate") {
+        setStatus(null);
+        setBusy(false);
+        router.refresh();
+        return setError(`This audio sounds the same as "${fp.matchTitle}" by another producer, so it was taken down automatically. If it really is your beat, message support with your project file.`);
+      }
+      setStatus(fp.result === "similar" ? "Your beat is live. It sounds close to another beat, so our team will take a quick look." : "Done! Your beat is live.");
       router.push(`/beats/${beatId}`);
       router.refresh();
     } catch (err) {
       // Best-effort cleanup of files from a failed upload
       for (const u of uploaded) await supabase.storage.from(u.bucket).remove([u.path]);
-      setError(err instanceof Error ? err.message : "Upload failed");
+      const msg = err instanceof Error ? err.message : "Upload failed";
+      setError(msg.includes("VERIFY_REQUIRED") ? "VERIFY_REQUIRED" : msg);
       setStatus(null);
       setBusy(false);
     }
@@ -164,7 +187,12 @@ export function UploadForm({ userId }: { userId: string }) {
         This is my original work. All samples are cleared or royalty-free, and it contains no vocals or melodies from
         copyrighted songs (Bollywood, Coke Studio, etc.).
       </label>
-      {error && <p className="text-sm text-henna">{error}</p>}
+      {error === "VERIFY_REQUIRED" ? (
+        <div className="rounded-2xl border border-saffron/50 bg-saffron/[0.07] p-4 text-sm">
+          <b className="text-saffron">You&apos;ve used your 3 free uploads.</b> Verify your identity (CNIC + selfie, takes 2 minutes) to keep uploading and to withdraw earnings.{" "}
+          <Link href="/studio/verify" className="link font-semibold">Verify now →</Link>
+        </div>
+      ) : error && <p className="text-sm text-henna">{error}</p>}
       {status && <p className="text-sm text-teal">{status}</p>}
       <button type="submit" disabled={busy} className="btn-primary">{busy ? "Uploading…" : "Publish beat"}</button>
     </form>

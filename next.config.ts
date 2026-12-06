@@ -16,6 +16,11 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }],
   },
+  // Ship the Chromaprint binary with the fingerprint route.
+  outputFileTracingIncludes: {
+    "/api/fingerprint": ["./bin/fpcalc"],
+    "/admin/**": ["./bin/fpcalc"],
+  },
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },
   },
