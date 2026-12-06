@@ -10,7 +10,7 @@ export type Track = {
   producer: string;
   src: string;
   artwork?: string | null;
-  kind?: "beat" | "kit";
+  kind?: "beat" | "kit" | "sample";
   href?: string;
 };
 
@@ -72,7 +72,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       audio.src = t.src;
       audio.play().catch(() => {});
       const key = `${t.kind ?? "beat"}:${t.id}`;
-      if (!counted.current.has(key)) {
+      if (t.kind !== "sample" && !counted.current.has(key)) {
         counted.current.add(key);
         const sb = createClient();
         (t.kind === "kit" ? sb.rpc("increment_kit_play", { p_kit: t.id }) : sb.rpc("increment_play", { p_beat: t.id })).then(() => {});
@@ -243,7 +243,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
               <button type="button" onClick={() => setShowQueue((s) => !s)} className={`btn-ghost px-3 py-1 text-xs ${showQueue ? "border-saffron text-saffron" : ""}`}>
                 Queue {queue.length > 1 && `(${queue.length})`}
               </button>
-              <Link href={hrefOf(current)} className="btn-primary px-3 py-1 text-xs">Buy</Link>
+              <Link href={hrefOf(current)} className="btn-primary px-3 py-1 text-xs">{current.kind === "sample" ? "Browse" : "Buy"}</Link>
             </div>
           </div>
 

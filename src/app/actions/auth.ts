@@ -17,6 +17,51 @@ function safeNext(n: FormDataEntryValue | null) {
   return s.startsWith("/") && !s.startsWith("//") ? s : "/";
 }
 
+/** Where to go right after a successful sign-in: onboarding first for brand-new accounts. */
+async function afterAuth(next: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (data.user) {
+    const { data: p } = await supabase.from("profiles").select("onboarded_at").eq("id", data.user.id).maybeSingle();
+    if (p && !p.onboarded_at) return `/onboarding${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`;
+  }
+  return next;
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Step 1 of "Continue with email": send a 6-digit code (also contains a sign-in link). */
+export async function sendCode(email: string, next: string): Promise<ActionResult> {
+  email = email.trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) return { error: "Please enter a valid email address." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: true, emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(safeNext(next))}` },
+  });
+  if (error) {
+    if (/rate limit|security purposes|too many/i.test(error.message)) {
+      return { error: "We've sent too many emails just now. Please wait a minute and try again, or use your password." };
+    }
+    if (/fetch failed|network|timeout/i.test(error.message)) return { error: "Couldn't connect. Check your internet and try again." };
+    return { error: error.message };
+  }
+  return { ok: "sent" };
+}
+
+/** Step 2: check the code from the email. */
+export async function verifyCode(email: string, token: string, next: string): Promise<ActionResult> {
+  token = token.replace(/\D/g, "");
+  if (token.length < 6) return { error: "Enter the full code from your email." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token, type: "email" });
+  if (error) {
+    if (/fetch failed|network|timeout/i.test(error.message)) return { error: "Couldn't connect. Check your internet and try again." };
+    return { error: /expired|invalid/i.test(error.message) ? "That code is wrong or has expired. Check the latest email or resend." : error.message };
+  }
+  redirect(await afterAuth(safeNext(next)));
+}
+
 export async function signIn(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
@@ -24,7 +69,7 @@ export async function signIn(_: ActionResult, fd: FormData): Promise<ActionResul
     password: String(fd.get("password") ?? ""),
   });
   if (error) return { error: error.message === "Email not confirmed" ? "Please confirm your email first (check your inbox)." : "Wrong email or password." };
-  redirect(safeNext(fd.get("next")));
+  redirect(await afterAuth(safeNext(fd.get("next"))));
 }
 
 export async function signUp(_: ActionResult, fd: FormData): Promise<ActionResult> {
@@ -34,7 +79,7 @@ export async function signUp(_: ActionResult, fd: FormData): Promise<ActionResul
   if (name.length < 2) return { error: "Please enter your name." };
   if (password.length < 8) return { error: "Password must be at least 8 characters." };
   const requested = safeNext(fd.get("next"));
-  const next = requested === "/" ? "/welcome" : requested;
+  const next = requested === "/" ? "/onboarding" : requested;
   const { data, error } = await supabase.auth.signUp({
     email: String(fd.get("email") ?? "").trim(),
     password,
@@ -50,7 +95,7 @@ export async function signUp(_: ActionResult, fd: FormData): Promise<ActionResul
     if (/already registered/i.test(error.message)) return { error: "This email already has an account. Please sign in." };
     return { error: error.message };
   }
-  if (data.session) redirect(next);
+  if (data.session) redirect(await afterAuth(requested));
   redirect(`/signup/check-email?email=${encodeURIComponent(String(fd.get("email") ?? "").trim())}`);
 }
 
