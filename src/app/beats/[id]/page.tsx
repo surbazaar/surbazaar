@@ -94,7 +94,7 @@ export default async function BeatPage({ params }: Props) {
         <aside className="card p-6 lg:sticky lg:top-24">
           <div className="relative mx-auto max-w-[260px]">
             <Artwork path={beat.artwork_path} title={beat.title} className="rounded-xl shadow-[0_25px_60px_-20px_rgb(0_0_0/0.9)]" />
-            {track && <div className="absolute bottom-3 left-3"><TrackPlayButton track={track} size="lg" /></div>}
+            {track && <div className="absolute right-3 bottom-3"><TrackPlayButton track={track} size="lg" /></div>}
           </div>
           <h1 className="mt-5 text-center text-2xl leading-tight font-extrabold break-words">{beat.title}</h1>
           <Link href={`/p/${beat.producer.slug}`} className="mt-1 flex items-center justify-center gap-1.5 text-sm text-muted hover:text-sand">
