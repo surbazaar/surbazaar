@@ -139,3 +139,57 @@ export const HOLD_DAYS = 7;
 export function genreLabel(v: string) {
   return GENRES.find((g) => g.value === v)?.label ?? v;
 }
+
+/** Short usage rights per licence, shown with icons on the beat page. */
+export const USAGE: Record<LicenceType, { icon: "mic" | "stream" | "video" | "live" | "radio" | "own"; text: string }[]> = {
+  free: [
+    { icon: "mic", text: "Non-profit recording only" },
+    { icon: "stream", text: "Non-monetised streams" },
+    { icon: "video", text: "Non-monetised video" },
+    { icon: "live", text: "Non-profit performances" },
+    { icon: "radio", text: "No radio broadcast" },
+    { icon: "own", text: "Credit the producer" },
+  ],
+  basic: [
+    { icon: "mic", text: "1 commercial recording" },
+    { icon: "stream", text: "Up to 100,000 streams" },
+    { icon: "video", text: "1 music video" },
+    { icon: "live", text: "Non-profit live performances" },
+    { icon: "radio", text: "No radio broadcast" },
+    { icon: "own", text: "Non-exclusive" },
+  ],
+  premium: [
+    { icon: "mic", text: "1 commercial recording" },
+    { icon: "stream", text: "Up to 500,000 streams" },
+    { icon: "video", text: "2 monetised music videos" },
+    { icon: "live", text: "For-profit live performances" },
+    { icon: "radio", text: "Radio on up to 2 stations" },
+    { icon: "own", text: "Non-exclusive" },
+  ],
+  unlimited: [
+    { icon: "mic", text: "1 commercial recording" },
+    { icon: "stream", text: "Unlimited streams & sales" },
+    { icon: "video", text: "Unlimited music videos" },
+    { icon: "live", text: "For-profit live performances" },
+    { icon: "radio", text: "Unlimited radio broadcast" },
+    { icon: "own", text: "Non-exclusive" },
+  ],
+  exclusive: [
+    { icon: "mic", text: "Unlimited recordings" },
+    { icon: "stream", text: "Unlimited streams & sales" },
+    { icon: "video", text: "Unlimited music videos" },
+    { icon: "live", text: "For-profit live performances" },
+    { icon: "radio", text: "Unlimited radio & TV" },
+    { icon: "own", text: "Exclusive — beat leaves the store" },
+  ],
+};
+
+export const PROVINCES = ["Sindh", "Punjab", "Khyber Pakhtunkhwa", "Balochistan", "Islamabad Capital Territory", "Gilgit-Baltistan", "Azad Jammu & Kashmir"];
+
+export const PAYMENT_METHODS = [
+  { id: "jazzcash", name: "JazzCash", hint: "Send from your JazzCash app or any retailer" },
+  { id: "easypaisa", name: "Easypaisa", hint: "Send from your Easypaisa app or any shop" },
+  { id: "raast", name: "Raast", hint: "Instant transfer from any Pakistani bank app" },
+  { id: "bank_transfer", name: "Bank transfer", hint: "IBFT / online banking to our account" },
+] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number]["id"];

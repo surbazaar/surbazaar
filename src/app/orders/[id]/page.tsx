@@ -1,10 +1,11 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm, Submit } from "@/components/forms";
 import { StatusBadge } from "@/components/status";
 import { cancelOrder, submitReference } from "@/app/actions/shop";
 import { requireUser } from "@/lib/auth";
-import { LICENCE_FILES, LICENCES, type LicenceType } from "@/lib/constants";
+import { LICENCE_FILES, LICENCES, PAYMENT_METHODS, type LicenceType } from "@/lib/constants";
 import { PageHeader } from "@/components/page-header";
 import { date, pkr } from "@/lib/utils";
 
@@ -17,8 +18,9 @@ type Item = {
   kit: { has_file: boolean } | null;
 };
 
-export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ placed?: string }> }) {
   const { id } = await params;
+  const { placed } = await searchParams;
   const { supabase, user } = await requireUser(`/orders/${id}`);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data: order } = await supabase
@@ -30,6 +32,16 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   if (!order) notFound();
   const items = order.order_items as Item[];
   const { data: s } = await supabase.from("site_settings").select("*").single();
+  const method = PAYMENT_METHODS.find((m) => m.id === order.payment_method) ?? PAYMENT_METHODS[3];
+  // Account details per method; the chosen one is shown first.
+  const rows: Record<string, [string, string | null | undefined, boolean?][]> = {
+    jazzcash: [["JazzCash number", s?.jazzcash, true], ["Account title", s?.account_title]],
+    easypaisa: [["Easypaisa number", s?.easypaisa, true], ["Account title", s?.account_title]],
+    raast: [["Raast ID", s?.raast_id, true], ["Account title", s?.account_title]],
+    bank_transfer: [["Bank", s?.bank_name], ["Account title", s?.account_title], ["IBAN", s?.iban, true]],
+  };
+  const chosen = rows[method.id].filter(([, v]) => v);
+  const others = PAYMENT_METHODS.filter((m) => m.id !== method.id && rows[m.id].some(([, v, key]) => key && v));
 
   return (
     <div className="space-y-6">
@@ -39,20 +51,43 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       </PageHeader>
       <div className="mx-auto max-w-3xl space-y-6">
 
+      {placed && (
+        <div className="card relative overflow-hidden border-teal/40 p-6">
+          <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-teal/20 blur-3xl" />
+          <p className="relative text-2xl font-bold">{order.status === "paid" ? "You're all set! 🎉" : "Order placed! 🎉"}</p>
+          <p className="relative mt-1 text-sm text-muted">
+            {order.status === "paid"
+              ? "Your licences and downloads are ready below."
+              : <>Pay <b className="text-sand">{pkr(order.total_pkr)}</b> with {method.name} using the details below. Your downloads unlock as soon as we confirm the payment.</>}
+          </p>
+        </div>
+      )}
+
       {order.status === "pending_payment" && (
-        <div className="card space-y-4 border-saffron/50 p-6 shadow-[0_30px_80px_-40px_rgb(255_139_26/0.6)]">
-          <h2 className="h-display text-xl">Pay {pkr(order.total_pkr)} to complete your order</h2>
-          <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[160px_1fr]">
-            {s?.bank_name && (<><dt className="text-muted">Bank</dt><dd>{s.bank_name}</dd></>)}
-            {s?.account_title && (<><dt className="text-muted">Account title</dt><dd>{s.account_title}</dd></>)}
-            {s?.iban && (<><dt className="text-muted">IBAN</dt><dd className="font-mono">{s.iban}</dd></>)}
-            {s?.raast_id && (<><dt className="text-muted">Raast ID</dt><dd className="font-mono">{s.raast_id}</dd></>)}
-            {s?.jazzcash && (<><dt className="text-muted">JazzCash</dt><dd className="font-mono">{s.jazzcash}</dd></>)}
-            {s?.easypaisa && (<><dt className="text-muted">Easypaisa</dt><dd className="font-mono">{s.easypaisa}</dd></>)}
-            <dt className="text-muted">Reference</dt><dd className="font-mono font-bold text-saffron">{order.order_number}</dd>
+        <div className="card space-y-5 border-saffron/50 p-6 shadow-[0_30px_80px_-40px_rgb(255_139_26/0.6)]">
+          <ol className="grid gap-3 text-sm sm:grid-cols-3">
+            {[`Send ${pkr(order.total_pkr)} via ${method.name}`, "Enter the transaction ID below", "Download once confirmed"].map((t, i) => (
+              <li key={t} className="flex items-center gap-3 rounded-xl bg-white/[0.03] p-3">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-saffron text-xs font-bold text-ink">{i + 1}</span>{t}
+              </li>
+            ))}
+          </ol>
+          <h2 className="h-display text-xl">Pay {pkr(order.total_pkr)} with {method.name}</h2>
+          <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[180px_1fr]">
+            {chosen.map(([k, v, key]) => (<Fragment key={k}><dt className="text-muted">{k}</dt><dd className={key ? "font-mono text-base font-bold" : ""}>{v}</dd></Fragment>))}
+            <dt className="text-muted">Amount</dt><dd className="font-bold">{pkr(order.total_pkr)}</dd>
+            <dt className="text-muted">Reference / note</dt><dd className="font-mono font-bold text-saffron">{order.order_number}</dd>
           </dl>
-          {!s?.iban && !s?.raast_id && !s?.jazzcash && !s?.easypaisa && (
-            <p className="text-sm text-henna">Payment details are being set up. Please check back shortly.</p>
+          {!chosen.some(([, , key]) => key) && (
+            <p className="text-sm text-henna">{method.name} details are being set up. We&apos;ll message you, or pay with another method below.</p>
+          )}
+          {others.length > 0 && (
+            <details className="text-sm">
+              <summary className="cursor-pointer text-muted hover:text-sand">Pay another way instead</summary>
+              <dl className="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-[180px_1fr]">
+                {others.flatMap((m) => rows[m.id].filter(([, v, key]) => key && v).map(([k, v]) => (<Fragment key={m.id + k}><dt className="text-muted">{k}</dt><dd className="font-mono">{v}</dd></Fragment>)))}
+              </dl>
+            </details>
           )}
           {s?.payment_note && <p className="text-sm text-muted">{s.payment_note}</p>}
           <ActionForm action={submitReference} className="space-y-2 border-t border-line pt-4">

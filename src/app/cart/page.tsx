@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { ActionForm, Submit } from "@/components/forms";
-import { checkout, removeFromCart } from "@/app/actions/shop";
+import { Artwork } from "@/components/beat-card";
+import { BillingSection, CouponToggle, ReviewLicence, type Billing } from "@/components/cart-ui";
+import { EmptyState } from "@/components/page-header";
+import { TrackPlayButton } from "@/components/player";
+import { removeFromCart } from "@/app/actions/shop";
 import { requireUser } from "@/lib/auth";
 import { LICENCES, type LicenceType } from "@/lib/constants";
-import { EmptyState, PageHeader } from "@/components/page-header";
-import { pkr } from "@/lib/utils";
+import { pkr, publicUrl } from "@/lib/utils";
 
 export const metadata = { title: "Cart" };
 
@@ -14,89 +16,114 @@ type Line = {
 };
 type Quote = { items: Line[]; subtotal: number; discount: number; total: number; coupon: "applied" | "invalid" | null };
 
-export default async function CartPage({ searchParams }: { searchParams: Promise<{ coupon?: string }> }) {
-  const { coupon = "" } = await searchParams;
-  const { supabase, profile } = await requireUser("/cart");
-  const { data } = await supabase.rpc("cart_quote", { p_coupon: coupon.trim() || null });
+export default async function CartPage({ searchParams }: { searchParams: Promise<{ coupon?: string; billing?: string }> }) {
+  const { coupon = "", billing: openBilling } = await searchParams;
+  const { supabase, user, profile } = await requireUser("/cart");
+  const [{ data }, { data: billing }] = await Promise.all([
+    supabase.rpc("cart_quote", { p_coupon: coupon.trim() || null }),
+    supabase.from("buyer_billing").select("*").eq("user_id", user.id).maybeSingle(),
+  ]);
   const quote = (data ?? { items: [], subtotal: 0, discount: 0, total: 0, coupon: null }) as Quote;
   const items = quote.items;
   const blocked = items.some((i) => !i.available);
 
+  const beatIds = items.filter((i) => i.kind === "beat").map((i) => i.item_id);
+  const kitIds = items.filter((i) => i.kind === "kit").map((i) => i.item_id);
+  const [{ data: beats }, { data: kits }] = await Promise.all([
+    beatIds.length ? supabase.from("beats").select("id, artwork_path, preview_path").in("id", beatIds) : Promise.resolve({ data: [] }),
+    kitIds.length ? supabase.from("sound_kits").select("id, artwork_path, preview_path").in("id", kitIds) : Promise.resolve({ data: [] }),
+  ]);
+  const media = new Map([...(beats ?? []), ...(kits ?? [])].map((m: { id: string; artwork_path: string | null; preview_path: string | null }) => [m.id, m]));
+
+  const groups = new Map<string, Line[]>();
+  for (const i of items) groups.set(i.producer_name, [...(groups.get(i.producer_name) ?? []), i]);
+  const checkoutHref = `/checkout${quote.coupon === "applied" ? `?coupon=${encodeURIComponent(coupon)}` : ""}`;
+
   return (
-    <div className="space-y-8">
-      <PageHeader eyebrow="Checkout" title="Your" accent="cart" sub={items.length ? `${items.length} ${items.length === 1 ? "item" : "items"} · pay in PKR` : undefined} small />
+    <div className="space-y-6">
+      <h1 className="h-display pt-2 text-3xl sm:text-4xl">Cart</h1>
       {!items.length ? (
-        <EmptyState title="Your cart is empty" href="/beats" cta="Browse tracks">Find a beat you love, pick a licence and it lands here.</EmptyState>
+        <EmptyState title="Your cart is empty" href="/feed" cta="Find beats">Pick a beat you love, choose a licence and it lands here.</EmptyState>
       ) : (
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
-          <div className="space-y-4">
-          <div className="card divide-y divide-white/[0.06] overflow-hidden">
-            {items.map((r) => (
-              <div key={`${r.kind}-${r.item_id}`} className="flex items-center gap-4 p-5 transition hover:bg-white/[0.02]">
-                <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl text-[10px] font-bold ring-1 ${r.kind === "kit" ? "bg-teal/15 text-teal ring-teal/30" : "bg-saffron/15 text-saffron ring-saffron/30"}`}>
-                  {r.kind === "kit" ? "KIT" : "BEAT"}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <Link href={r.kind === "kit" ? `/kits/${r.item_id}` : `/beats/${r.item_id}`} className="font-semibold hover:text-saffron">{r.title}</Link>
-                  <div className="text-xs text-muted">
-                    {r.producer_name} · {r.kind === "kit" ? "Sound kit (royalty-free)" : `${LICENCES[r.licence_type!].name} (${LICENCES[r.licence_type!].files})`}
+          <div className="space-y-5">
+            <BillingSection key={openBilling ? "open" : "closed"} billing={billing as Billing | null} email={profile.email ?? user.email ?? ""} autoOpen={!!openBilling} />
+
+            {[...groups.entries()].map(([producer, lines], gi) => (
+              <section key={producer} className="space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-1 py-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-saffron/90 text-sm font-bold text-ink">{producer.charAt(0).toUpperCase()}</span>
+                    <span className="text-lg">{producer}</span>
                   </div>
-                  {!r.available && <div className="text-xs text-henna">No longer available — remove it to continue.</div>}
+                  <div className="flex items-center gap-4 text-sm">
+                    <span>{lines.length} {lines.length === 1 ? "item" : "items"}: {pkr(lines.reduce((s, l) => s + l.price, 0))}</span>
+                    {gi === 0 && <CouponToggle current={coupon} status={quote.coupon} />}
+                  </div>
                 </div>
-                <div className="text-right">
-                  {r.discount > 0 && <div className="text-xs text-muted line-through">{pkr(r.list_price)}</div>}
-                  <div className="h-display text-lg">{pkr(r.price)}</div>
-                </div>
-                <form action={removeFromCart}>
-                  <input type="hidden" name={r.kind === "kit" ? "kit_id" : "beat_id"} value={r.item_id} />
-                  <button className="text-xs text-muted hover:text-henna">Remove</button>
-                </form>
-              </div>
+                {lines.map((r) => {
+                  const m = media.get(r.item_id);
+                  const src = publicUrl(m?.preview_path ?? null);
+                  return (
+                    <div key={`${r.kind}-${r.item_id}`} className="flex gap-4 rounded-2xl p-3 transition hover:bg-white/[0.03]">
+                      <div className="relative w-24 shrink-0 overflow-hidden rounded-lg">
+                        <Artwork path={m?.artwork_path ?? null} title={r.title} />
+                        {src && (
+                          <div className="absolute inset-0 grid place-items-center bg-black/30">
+                            <TrackPlayButton size="sm" track={{ id: r.item_id, title: r.title, producer: r.producer_name, src, kind: r.kind }} />
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-3">
+                          <Link href={r.kind === "kit" ? `/kits/${r.item_id}` : `/beats/${r.item_id}`} className="truncate text-lg font-bold hover:text-saffron">{r.title}</Link>
+                          <div className="shrink-0 text-right">
+                            {r.discount > 0 && <div className="text-xs text-muted line-through">{pkr(r.list_price)}</div>}
+                            <div className="text-lg">{pkr(r.price)}</div>
+                          </div>
+                        </div>
+                        <div className="mt-1 text-sm text-muted">
+                          {r.kind === "kit" ? "Sound kit · ROYALTY-FREE (ZIP)" : <>Track · <span className="uppercase">{LICENCES[r.licence_type!].name} ({LICENCES[r.licence_type!].files})</span></>}
+                        </div>
+                        {!r.available && <div className="mt-1 text-xs text-henna">No longer available — remove it to continue.</div>}
+                        <div className="mt-2 flex items-center justify-between">
+                          {r.kind === "beat" && r.licence_type ? <ReviewLicence type={r.licence_type} producer={r.producer_name} title={r.title} /> : <span />}
+                          <form action={removeFromCart}>
+                            <input type="hidden" name={r.kind === "kit" ? "kit_id" : "beat_id"} value={r.item_id} />
+                            <button aria-label={`Remove ${r.title}`} className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-white/5 hover:text-henna">
+                              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                            </button>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </section>
             ))}
           </div>
 
-          <form className="flex items-center gap-2">
-            <input name="coupon" defaultValue={coupon} placeholder="Discount code" className="input max-w-48 font-mono uppercase" />
-            <button className="btn-ghost">Apply</button>
-            {quote.coupon === "applied" && <span className="text-sm text-teal">Code applied ✓</span>}
-            {quote.coupon === "invalid" && <span className="text-sm text-henna">This code isn&apos;t valid for items in your cart.</span>}
-          </form>
-          </div>
-
-          <ActionForm action={checkout} className="card relative space-y-5 overflow-hidden border-saffron/25 p-6 lg:sticky lg:top-24">
-            <div className="glow pointer-events-none absolute inset-0 opacity-50" />
-            <div className="relative space-y-5">
-            <h2 className="h-display text-xl">Order summary</h2>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between text-muted"><span>Subtotal</span><span>{pkr(quote.subtotal)}</span></div>
-              {quote.discount > 0 && (
-                <div className="flex justify-between text-teal"><span>Discount ({coupon.toUpperCase()})</span><span>− PKR {quote.discount.toLocaleString("en-PK")}</span></div>
-              )}
-              <div className="flex items-baseline justify-between border-t border-white/[0.07] pt-3"><span className="font-semibold">Total</span><span className="h-display text-3xl text-saffron">{pkr(quote.total)}</span></div>
-            </div>
-            <input type="hidden" name="coupon" value={quote.coupon === "applied" ? coupon : ""} />
-            <div>
-              <label className="label" htmlFor="buyer_name">Licensee name (printed on your licence)</label>
-              <input id="buyer_name" name="buyer_name" required defaultValue={profile.display_name} className="input" />
-              <p className="mt-1 text-xs text-muted">Use your legal or artist name — this is who holds the rights.</p>
-            </div>
-            {quote.total > 0 ? (
-              <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4 text-sm text-muted">
-                <b className="text-sand">Payment:</b> bank transfer, Raast, JazzCash or Easypaisa. You&apos;ll get the account
-                details and your order number on the next page. Downloads unlock as soon as we confirm payment.
-              </div>
+          <aside className="card space-y-5 p-6 lg:sticky lg:top-24">
+            <h2 className="text-xl font-bold">Cart Summary</h2>
+            <dl className="space-y-3 text-sm">
+              <div className="flex justify-between"><dt className="text-muted">Items total</dt><dd>{pkr(quote.subtotal)}</dd></div>
+              {quote.discount > 0 && <div className="flex justify-between text-teal"><dt>Discount ({coupon.toUpperCase()})</dt><dd>− {pkr(quote.discount)}</dd></div>}
+              <div className="flex justify-between"><dt className="text-muted">Service fee</dt><dd className="text-teal">Free</dd></div>
+              <div className="flex justify-between border-t border-white/[0.07] pt-3 text-lg font-bold"><dt>Subtotal ({items.length} {items.length === 1 ? "item" : "items"})</dt><dd>{pkr(quote.total)}</dd></div>
+            </dl>
+            {blocked ? (
+              <span className="btn-primary pointer-events-none w-full rounded-lg py-3.5 text-base opacity-50">Remove unavailable items</span>
+            ) : billing ? (
+              <Link href={checkoutHref} className="btn-primary w-full rounded-lg py-3.5 text-base">Proceed to Checkout</Link>
             ) : (
-              <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4 text-sm text-muted">Everything in your cart is free — downloads unlock right away.</div>
+              <Link href="/cart?billing=1" scroll={false} className="btn-primary w-full rounded-lg py-3.5 text-base">Add billing info to continue</Link>
             )}
-            <label className="flex items-start gap-2 text-sm text-muted">
-              <input type="checkbox" name="agree" required className="mt-1 accent-saffron" />
-              <span>I accept the <Link href="/licences" className="link">licence terms</Link> for the items above.</span>
-            </label>
-            <Submit className={blocked ? "btn-primary pointer-events-none w-full py-3 opacity-50" : "btn-primary w-full py-3 text-base"}>
-              {quote.total > 0 ? `Place order · ${pkr(quote.total)}` : "Get my free items"}
-            </Submit>
-            </div>
-          </ActionForm>
+            <p className="text-center text-xs leading-relaxed text-muted">
+              By proceeding you agree to our <Link href="/terms#refunds" className="text-saffron underline">Refund Policy</Link>,{" "}
+              <Link href="/terms" className="text-saffron underline">Terms</Link> and <Link href="/privacy" className="text-saffron underline">Privacy Policy</Link>.
+              Pay in PKR — JazzCash, Easypaisa, Raast or bank transfer.
+            </p>
+          </aside>
         </div>
       )}
     </div>

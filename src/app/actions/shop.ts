@@ -26,6 +26,86 @@ export async function addToCart(_: ActionResult, fd: FormData): Promise<ActionRe
   redirect("/cart");
 }
 
+/** Licence card "Add to cart" / "Buy now". Buy now goes straight to the cart. */
+export async function addLicenceToCart(beatId: string, licence: string, buyNow: boolean): Promise<ActionResult> {
+  const { supabase, user } = await userOrLogin(`/beats/${beatId}`);
+  if (!licence || licence === "free") return { error: "Choose a paid licence." };
+  const { data: b } = await supabase.from("beats").select("producer_id").eq("id", beatId).maybeSingle();
+  if (b?.producer_id === user.id) return { error: "This is your own beat." };
+  const { error } = await supabase
+    .from("cart_items")
+    .upsert({ user_id: user.id, beat_id: beatId, licence_type: licence }, { onConflict: "user_id,beat_id" });
+  if (error) return { error: errMsg(error) };
+  revalidatePath("/", "layout");
+  if (buyNow) redirect("/cart");
+  return { ok: "added" };
+}
+
+/** Saves the billing details used on licences and receipts. */
+export async function saveBilling(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const { supabase, user } = await userOrLogin("/cart");
+  const s = (k: string) => String(fd.get(k) ?? "").trim();
+  const type = s("account_type") === "business" ? "business" : "individual";
+  const row = {
+    user_id: user.id,
+    account_type: type,
+    first_name: s("first_name"),
+    last_name: s("last_name"),
+    business_name: type === "business" ? s("business_name") : null,
+    phone: s("phone"),
+    street: s("street"),
+    unit: s("unit") || null,
+    city: s("city"),
+    province: s("province"),
+    country: s("country") || "Pakistan",
+    postal_code: s("postal_code") || null,
+    updated_at: new Date().toISOString(),
+  };
+  if (!row.first_name) return { error: "Enter your first name." };
+  if (type === "business" && !row.business_name) return { error: "Enter your business name." };
+  if (!/^[0-9+ ()-]{7,20}$/.test(row.phone)) return { error: "Enter a valid phone number, e.g. 0300 1234567." };
+  if (row.street.length < 2) return { error: "Enter your street address." };
+  if (row.city.length < 2) return { error: "Enter your city." };
+  if (row.province.length < 2) return { error: "Choose your province." };
+  const { error } = await supabase.from("buyer_billing").upsert(row, { onConflict: "user_id" });
+  if (error) return { error: errMsg(error) };
+  revalidatePath("/cart");
+  revalidatePath("/checkout");
+  return { ok: "saved" };
+}
+
+/** Checkout: creates the order with the chosen payment method and the saved billing details. */
+export async function placeOrder(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const { supabase } = await userOrLogin("/checkout");
+  if (!fd.get("adult") || !fd.get("agree")) return { error: "Please tick both boxes to continue." };
+  const method = String(fd.get("method") ?? "");
+  const coupon = String(fd.get("coupon") ?? "").trim();
+  const { data, error } = await supabase.rpc("checkout_cart", { p_coupon: coupon || null, p_method: method });
+  if (error) return { error: errMsg(error) };
+  revalidatePath("/", "layout");
+  redirect(`/orders/${data}?placed=1`);
+}
+
+export async function postComment(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const beatId = String(fd.get("beat_id"));
+  const { supabase, user } = await userOrLogin(`/beats/${beatId}`);
+  const body = String(fd.get("body") ?? "").trim();
+  if (!body) return { error: "Write something first." };
+  if (body.length > 1000) return { error: "Keep it under 1,000 characters." };
+  const parent = String(fd.get("parent_id") ?? "") || null;
+  const { error } = await supabase.from("comments").insert({ beat_id: beatId, user_id: user.id, body, parent_id: parent });
+  if (error) return { error: errMsg(error) };
+  revalidatePath(`/beats/${beatId}`);
+  return { ok: "posted" };
+}
+
+export async function deleteComment(fd: FormData) {
+  const supabase = await createClient();
+  const id = String(fd.get("id"));
+  await supabase.from("comments").delete().eq("id", id);
+  revalidatePath(`/beats/${String(fd.get("beat_id"))}`);
+}
+
 export async function removeFromCart(fd: FormData) {
   const supabase = await createClient();
   const kit = fd.get("kit_id");

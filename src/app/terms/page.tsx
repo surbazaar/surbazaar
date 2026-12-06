@@ -36,6 +36,15 @@ export default function TermsPage() {
           takedowns, suspension and held earnings. Buyers affected by a confirmed claim are refunded.
         </p>
       </section>
+      <section id="refunds" className="card scroll-mt-24 p-6">
+        <h2 className="h-display text-lg text-sand">Payments and refunds</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>Prices are in PKR. Pay by JazzCash, Easypaisa, Raast or bank transfer using your order number as the reference.</li>
+          <li>Unpaid orders can be cancelled any time before payment is confirmed.</li>
+          <li>Because licences and files are delivered digitally, paid orders are not refundable once files are downloaded — except when a beat is removed after a confirmed copyright claim, or a file is broken and the producer cannot replace it.</li>
+          <li>Refunds go back to the account you paid from, usually within 7 working days. A refunded order&apos;s licence stops being valid.</li>
+        </ul>
+      </section>
       <section className="card p-6">
         <h2 className="h-display text-lg text-sand">Privacy</h2>
         <p className="mt-2">
