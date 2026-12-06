@@ -108,7 +108,11 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   for (const b of pool) for (const t of b.tags ?? []) counts.set(t.toLowerCase(), (counts.get(t.toLowerCase()) ?? 0) + 1);
   const allTags = [...new Set([...favTags, ...[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t), ...favGenres.map((g) => genreLabel(g).toLowerCase())])];
   const shift = allTags.length ? (Number(sp.shuffle) || 0) * 12 % allTags.length : 0;
-  const chips = [...allTags.slice(shift), ...allTags.slice(0, shift)].slice(0, 12);
+  const tagChips = [...allTags.slice(shift), ...allTags.slice(0, shift)].slice(0, 12)
+    .map((t) => ({ key: `t:${t}`, label: t, on: tag === t, patch: { tag: tag === t ? undefined : t } as Partial<SP> }));
+  const genreChips = GENRES.filter((g) => g.value !== "other")
+    .map((g) => ({ key: `g:${g.value}`, label: g.label.toLowerCase(), on: sp.genre === g.value, patch: { genre: sp.genre === g.value ? undefined : g.value } as Partial<SP> }));
+  const chips = [...tagChips, ...genreChips].slice(0, Math.max(12, tagChips.length));
 
   const link = (patch: Partial<SP>) => {
     const u = new URLSearchParams(Object.entries({ ...sp, welcome: undefined, ...patch }).filter(([, v]) => v) as [string, string][]);
@@ -135,7 +139,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         <Rail>
           {CATS.map((c) => {
             const on = c.id === cat;
-            const cover = c.href ? null : base[c.id]?.[0];
+            const cover = c.href ? null : base[c.id]?.find((b) => b.artwork_path);
             return (
               <Link key={c.id} href={c.href ?? link({ c: c.id === "for-you" ? undefined : c.id, tag: undefined })} scroll={false}
                 className={`group flex w-32 shrink-0 flex-col items-center gap-3 rounded-2xl border px-2 pt-4 pb-3 transition sm:w-40 ${on ? "border-saffron bg-saffron/[0.08] shadow-[0_0_0_1px_rgb(255_139_26/0.4),0_20px_50px_-25px_rgb(255_139_26/0.6)]" : "border-transparent hover:bg-white/[0.04]"}`}>
@@ -160,13 +164,10 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         </form>
         <span className="h-6 w-px shrink-0 bg-white/10" />
         <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {chips.map((t) => {
-            const on = tag === t;
-            return (
-              <Link key={t} href={link({ tag: on ? undefined : t })} scroll={false}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap transition ${on ? "bg-saffron text-ink" : "bg-white/[0.07] text-sand hover:bg-white/[0.14]"}`}>{t}</Link>
-            );
-          })}
+          {chips.map((c) => (
+            <Link key={c.key} href={link(c.patch)} scroll={false}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap transition ${c.on ? "bg-saffron text-ink" : "bg-white/[0.07] text-sand hover:bg-white/[0.14]"}`}>{c.label}</Link>
+          ))}
         </div>
         <Link href={link({ shuffle: String((Number(sp.shuffle) || 0) + 1) })} scroll={false}
           className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-sm font-semibold hover:border-saffron hover:text-saffron">
@@ -177,7 +178,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
 
       {/* Filters */}
       <section className="flex flex-wrap items-center gap-1 border-b border-white/[0.06] pb-4">
-        <FilterMenu label="When" value={sp.range ? range[1] : "All time"} options={RANGES.map(([v, l]) => ({ href: link({ range: v || undefined }), label: l, on: (sp.range ?? "") === v }))} />
+        <FilterMenu label={range[1]} options={RANGES.map(([v, l]) => ({ href: link({ range: v || undefined }), label: l, on: (sp.range ?? "") === v }))} />
         <span className="mx-1 h-5 w-px bg-white/10" />
         <FilterMenu label="Genre" value={sp.genre ? genreLabel(sp.genre) : undefined} options={opt("genre", GENRES.map((g) => [g.value, g.label]))} />
         <FilterMenu label="Licence" value={sp.lic ? LICENCES[sp.lic as LicenceType]?.name : undefined} options={opt("lic", (["basic", "premium", "unlimited", "exclusive", "free"] as LicenceType[]).map((t) => [t, LICENCES[t].name]))} />

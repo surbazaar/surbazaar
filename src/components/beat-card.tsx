@@ -80,9 +80,9 @@ export function Artwork({ path, title, className = "" }: { path: string | null; 
       style={{ background: `linear-gradient(${angle}deg, #1d1d1d, #0b0b0b 55%, #2a1504)` }}
     >
       <div className="absolute inset-0 ajrak opacity-60" />
-      <div className="relative flex h-1/2 items-center gap-[6%] px-[18%]">
+      <div className="absolute inset-x-[18%] top-[26%] bottom-[30%] flex items-center justify-between">
         {bars.map((h, i) => (
-          <span key={i} className="w-[7%] rounded-full bg-saffron/80" style={{ height: `${h}%` }} />
+          <span key={i} className="w-[7%] rounded-full bg-gradient-to-t from-saffron-dim to-saffron" style={{ height: `${h}%` }} />
         ))}
       </div>
       <span className="absolute bottom-[8%] left-[8%] max-w-[84%] truncate font-[family-name:var(--font-display)] text-[clamp(10px,4cqw,16px)] font-bold text-white/80">
