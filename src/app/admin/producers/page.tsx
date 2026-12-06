@@ -26,7 +26,7 @@ export default async function AdminProducers({ searchParams }: { searchParams: P
         <span className="ml-auto text-muted">Founding producers: {founding ?? 0} / 50</span>
       </div>
       {loadError && <p className="card border-henna/60 p-4 text-sm text-henna">Could not load producers: {loadError.message}</p>}
-      {!loadError && !producers?.length && <p className="card p-8 text-center text-muted">Nothing here.</p>}
+      {!loadError && !producers?.length && <p className="rounded-3xl border border-dashed border-white/10 bg-white/[0.015] p-10 text-center text-muted">Nothing here.</p>}
       {producers?.map((p) => (
         <div key={p.user_id} className="card space-y-3 p-5">
           <div className="flex flex-wrap items-center gap-3">
@@ -52,7 +52,7 @@ export default async function AdminProducers({ searchParams }: { searchParams: P
               <p>{p.private?.phone} · {p.private?.payout_method}: {p.private?.payout_account || "—"}</p>
             </div>
           </div>
-          <ActionForm action={setProducerTerms} className="flex flex-wrap items-end gap-2 border-t border-line pt-3 text-sm">
+          <ActionForm action={setProducerTerms} className="flex flex-wrap items-end gap-2 border-t border-white/[0.07] pt-3 text-sm">
               <input type="hidden" name="user_id" value={p.user_id} />
               <label>Commission %<input name="commission" type="number" min={0} max={100} step={0.5} defaultValue={Number(p.commission_rate) * 100} className="input w-24" /></label>
               <label>Beat limit<input name="beat_limit" type="number" min={1} defaultValue={p.beat_limit} className="input w-24" /></label>

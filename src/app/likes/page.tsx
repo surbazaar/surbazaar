@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { BEAT_SELECT, type BeatRow } from "@/components/beat-card";
 import { TrackList } from "@/components/track-list";
+import { EmptyState, PageHeader } from "@/components/page-header";
 import { requireUser } from "@/lib/auth";
 
 export const metadata = { title: "Liked tracks" };
@@ -17,13 +17,11 @@ export default async function LikesPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="h-display text-4xl">Liked tracks</h1>
+      <PageHeader eyebrow="Your library" title="Liked" accent="tracks" sub={`${beats.length} saved ${beats.length === 1 ? "track" : "tracks"}.`} />
       {beats.length ? (
         <TrackList beats={beats} likedIds={ids} userId={user.id} />
       ) : (
-        <div className="card p-10 text-center text-muted">
-          Tap the heart on any track to save it here. <Link href="/beats" className="link">Browse tracks</Link>
-        </div>
+        <EmptyState title="No liked tracks yet" href="/beats" cta="Browse tracks">Tap the heart on any track to save it here.</EmptyState>
       )}
     </div>
   );

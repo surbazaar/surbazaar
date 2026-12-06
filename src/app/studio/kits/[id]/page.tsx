@@ -18,7 +18,7 @@ export default async function EditKitPage({ params }: { params: Promise<{ id: st
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="h-display text-3xl">{kit.title}</h1>
+        <h1 className="h-display text-3xl sm:text-4xl">{kit.title}</h1>
         <StatusBadge status={kit.status} />
         <Link href={`/kits/${kit.id}`} className="link text-sm">View page</Link>
       </div>

@@ -150,7 +150,7 @@ export function UploadForm({ userId }: { userId: string }) {
         <button type="button" onClick={(e) => preset(e, "exclusive")} className="btn-ghost px-3 py-1 text-xs">Sell exclusive only</button>
         <button type="button" onClick={(e) => preset(e, "leases")} className="btn-ghost px-3 py-1 text-xs">Leases only (no exclusive)</button>
       </div>
-      <div className="space-y-3 border-t border-line pt-5">
+      <div className="space-y-3 border-t border-white/[0.07] pt-5">
         <span className="label">Files</span>
         <FileInput name="preview" label="Tagged preview MP3 (public, with your voice tag)" accept=".mp3,audio/mpeg" required />
         <FileInput name="artwork" label="Artwork (square JPG/PNG, optional)" accept="image/jpeg,image/png,image/webp" />
@@ -175,7 +175,7 @@ function FileInput({ name, label, accept, required }: { name: string; label: str
   return (
     <div>
       <label className="mb-1 block text-sm" htmlFor={name}>{label}{required && <span className="text-henna"> *</span>}</label>
-      <input id={name} name={name} type="file" accept={accept} required={required} className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-panel-2 file:px-4 file:py-2 file:text-sand hover:file:bg-line" />
+      <input id={name} name={name} type="file" accept={accept} required={required} className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-white/[0.04] file:px-4 file:py-2 file:text-sand hover:file:bg-line" />
     </div>
   );
 }

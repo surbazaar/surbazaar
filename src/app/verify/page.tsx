@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LICENCES, type LicenceType } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
 import { date } from "@/lib/utils";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata = { title: "Verify a licence" };
 
@@ -14,16 +15,13 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
     result = data?.[0] ?? null;
   }
   return (
-    <div className="mx-auto max-w-xl space-y-6">
-      <div>
-        <h1 className="h-display text-4xl">Verify a licence</h1>
-        <p className="mt-2 text-muted">
-          Got a copyright claim or working with an artist? Enter the 12-character code printed on a SurBazaar licence.
-        </p>
-      </div>
-      <form className="flex gap-2">
-        <input name="code" defaultValue={code} required placeholder="e.g. 4405ADD5AD20" className="input font-mono uppercase" />
-        <button className="btn-primary">Check</button>
+    <div className="space-y-6">
+      <PageHeader eyebrow="Licence check" title="Verify a" accent="licence"
+        sub="Got a copyright claim or working with an artist? Enter the 12-character code printed on a SurBazaar licence." />
+      <div className="mx-auto max-w-xl space-y-6">
+      <form className="flex items-center gap-2 rounded-full border border-white/10 bg-panel/80 p-1.5 focus-within:border-saffron">
+        <input name="code" defaultValue={code} required placeholder="e.g. 4405ADD5AD20" className="min-w-0 flex-1 bg-transparent px-4 py-2.5 font-mono uppercase outline-none placeholder:text-muted/60" />
+        <button className="btn-primary px-6 py-3">Check</button>
       </form>
       {code && !result && <div className="card p-5 text-henna">No licence found with that code.</div>}
       {result && (
@@ -42,6 +40,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
           <Link href="/licences" className="link mt-4 inline-block text-sm">What this licence allows</Link>
         </div>
       )}
+      </div>
     </div>
   );
 }

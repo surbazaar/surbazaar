@@ -12,7 +12,7 @@ export default async function StudioKitsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="h-display text-3xl">Your sound kits</h1>
+        <h1 className="h-display text-3xl sm:text-4xl">Your sound kits</h1>
         <Link href="/studio/kits/new" className="btn-primary">Upload kit</Link>
       </div>
       {kits?.length ? (
@@ -37,7 +37,7 @@ export default async function StudioKitsPage() {
           </table>
         </div>
       ) : (
-        <p className="card p-8 text-center text-muted">No kits yet. Drum kits, loop packs and presets sell well alongside beats.</p>
+        <p className="rounded-3xl border border-dashed border-white/10 bg-white/[0.015] p-10 text-center text-muted">No kits yet. Drum kits, loop packs and presets sell well alongside beats.</p>
       )}
     </div>
   );

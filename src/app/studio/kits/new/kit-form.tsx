@@ -118,7 +118,7 @@ export function KitUploadForm({ userId }: { userId: string }) {
         <label className="label" htmlFor="description">What&apos;s inside</label>
         <textarea id="description" name="description" rows={4} maxLength={2000} className="input" placeholder="40 dhol one-shots, 15 tabla loops (90–140 BPM), 10 808s…" />
       </div>
-      <div className="space-y-3 border-t border-line pt-5">
+      <div className="space-y-3 border-t border-white/[0.07] pt-5">
         <FileInput name="zip" label="Kit ZIP (private — delivered to buyers)" accept=".zip,application/zip" required />
         <FileInput name="preview" label="Demo MP3 (public preview, optional)" accept=".mp3,audio/mpeg" />
         <FileInput name="artwork" label="Cover art (square JPG/PNG, optional)" accept="image/jpeg,image/png,image/webp" />
@@ -139,7 +139,7 @@ function FileInput({ name, label, accept, required }: { name: string; label: str
   return (
     <div>
       <label className="mb-1 block text-sm" htmlFor={name}>{label}{required && <span className="text-henna"> *</span>}</label>
-      <input id={name} name={name} type="file" accept={accept} required={required} className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-panel-2 file:px-4 file:py-2 file:text-sand hover:file:bg-line" />
+      <input id={name} name={name} type="file" accept={accept} required={required} className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-white/[0.04] file:px-4 file:py-2 file:text-sand hover:file:bg-line" />
     </div>
   );
 }

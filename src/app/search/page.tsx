@@ -3,6 +3,7 @@ import { Avatar } from "@/components/avatar";
 import { BEAT_SELECT, KIT_SELECT, KitCard, kitTrack, type BeatRow, type KitRow } from "@/components/beat-card";
 import { TrackList } from "@/components/track-list";
 import type { Track } from "@/components/player";
+import { EmptyState, PageHeader } from "@/components/page-header";
 import { getSession } from "@/lib/auth";
 
 export const metadata = { title: "Search" };
@@ -14,11 +15,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const { supabase, user } = await getSession();
   if (!q) {
     return (
-      <div className="mx-auto max-w-xl space-y-4 py-10 text-center">
-        <h1 className="h-display text-4xl">Search</h1>
-        <form className="flex gap-2">
-          <input name="q" autoFocus placeholder="Tracks, kits, musicians…" className="input h-12 rounded-full px-5" />
-          <button className="btn-primary h-12 px-6">Search</button>
+      <div className="space-y-8">
+        <PageHeader eyebrow="Search" title="What are you" accent="looking for?" sub="Tracks, sound kits and musicians — try a genre, an instrument or a BPM.">
+        </PageHeader>
+        <form className="flex max-w-2xl items-center gap-2 rounded-full border border-white/10 bg-panel/80 p-1.5 focus-within:border-saffron">
+          <input name="q" autoFocus placeholder="Try “dhol drill”, “sufi”, “tabla 90 bpm”" className="min-w-0 flex-1 bg-transparent px-4 py-2.5 outline-none placeholder:text-muted/70" />
+          <button className="btn-primary px-6 py-3">Search</button>
         </form>
       </div>
     );
@@ -36,21 +38,20 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="space-y-10">
-      <div>
-        <h1 className="h-display text-4xl">Results for “{q}”</h1>
-        <form className="mt-4 flex max-w-xl gap-2">
-          <input name="q" defaultValue={q} className="input" />
+      <PageHeader eyebrow="Search results" title="Results for" accent={`“${q}”`} small>
+        <form className="flex gap-2">
+          <input name="q" defaultValue={q} className="input w-64" />
           <button className="btn-primary">Search</button>
         </form>
-      </div>
-      {nothing && <div className="card p-10 text-center text-muted">Nothing found. Try a genre, an instrument or a producer name.</div>}
+      </PageHeader>
+      {nothing && <EmptyState title="Nothing found" href="/beats" cta="Browse all tracks">Try a genre, an instrument or a producer name.</EmptyState>}
       {musicians.length > 0 && (
         <section>
           <h2 className="h-display mb-4 text-2xl">Musicians</h2>
           <div className="flex flex-wrap gap-6">
             {musicians.map((m) => (
               <Link key={m.user_id} href={`/p/${m.slug}`} className="group w-24 text-center">
-                <Avatar path={m.avatar_path} name={m.stage_name} className="mx-auto h-20 w-20 text-2xl" />
+                <Avatar path={m.avatar_path} name={m.stage_name} className="mx-auto h-20 w-20 text-2xl ring-2 ring-white/10 transition group-hover:ring-saffron" />
                 <div className="mt-2 truncate text-sm font-semibold group-hover:text-saffron">{m.stage_name}</div>
                 <div className="text-xs text-muted">{m.followers} followers</div>
               </Link>

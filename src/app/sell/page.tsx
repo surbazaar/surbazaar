@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ActionForm, Submit } from "@/components/forms";
 import { applyProducer } from "@/app/actions/producer";
 import { requireUser } from "@/lib/auth";
+import { Backdrop, Eyebrow, PageHeader } from "@/components/page-header";
 
 export const metadata = { title: "Start selling" };
 
@@ -11,38 +12,39 @@ export default async function SellPage() {
 
   if (p?.status === "approved") {
     return (
-      <div className="mx-auto max-w-xl space-y-4 text-center">
-        <h1 className="h-display text-4xl">You&apos;re selling on SurBazaar</h1>
-        <p className="text-muted">Upload beats and kits, set prices and track sales in your studio.</p>
-        <div className="flex justify-center gap-2">
-          <Link href="/studio/upload" className="btn-primary">Upload a beat</Link>
-          <Link href="/studio" className="btn-ghost">Open studio</Link>
-        </div>
-      </div>
+      <PageHeader eyebrow="Seller" title="You're selling on" accent="SurBazaar" sub="Upload beats and kits, set prices and track sales in your studio.">
+        <Link href="/studio/upload" className="btn-primary">Upload a beat</Link>
+        <Link href="/studio" className="btn-ghost">Open studio</Link>
+      </PageHeader>
     );
   }
 
   if (p && p.status !== "approved") {
     return (
-      <div className="mx-auto max-w-xl space-y-3 text-center">
-        <h1 className="h-display text-4xl">Selling is paused on your account</h1>
-        <p className="text-muted">{p.review_note ?? "Your seller account was suspended after a review."} Message us if you think this is a mistake.</p>
-      </div>
+      <PageHeader eyebrow="Seller" title="Selling is paused on your account"
+        sub={<>{p.review_note ?? "Your seller account was suspended after a review."} Message us if you think this is a mistake.</>} />
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <h1 className="h-display text-4xl">Start selling in a minute</h1>
-        <p className="mt-2 text-muted">No approval needed. Pick a name, accept the producer agreement and upload your first beat.</p>
-        <ul className="mt-4 grid gap-2 text-sm text-muted sm:grid-cols-2">
-          <li>✓ Keep 80% of every sale (90% on Pro)</li>
-          <li>✓ Paid in PKR to JazzCash, Easypaisa or bank</li>
-          <li>✓ Licence PDFs and secure delivery on every sale</li>
-          <li>✓ Free plan: up to 20 beats, unlimited kits</li>
-        </ul>
+    <div className="space-y-8">
+      <div className="relative -mx-4 -mt-8 overflow-hidden px-4 pt-14 pb-6">
+        <Backdrop strong />
+        <div className="relative mx-auto max-w-3xl animate-rise">
+          <Eyebrow>For producers</Eyebrow>
+          <h1 className="h-display mt-4 text-4xl leading-[1.05] sm:text-6xl">Start selling <span className="text-gradient">in a minute.</span></h1>
+          <p className="mt-4 text-lg text-muted">No approval needed. Pick a name, accept the producer agreement and upload your first beat.</p>
+          <ul className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
+            {["Keep 80% of every sale (90% on Pro)", "Paid in PKR to JazzCash, Easypaisa or bank", "Licence PDFs and secure delivery on every sale", "Free plan: up to 20 beats, unlimited kits"].map((t) => (
+              <li key={t} className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-4 py-3">
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-saffron/15 text-saffron"><svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3"><path d="m5 12 5 5L20 7" /></svg></span>
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
+      <div className="mx-auto max-w-3xl space-y-6">
 
       <ActionForm action={applyProducer} className="card space-y-5 p-6">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -61,7 +63,7 @@ export default async function SellPage() {
           ))}
         </div>
 
-        <details className="rounded-xl border border-line p-4">
+        <details className="rounded-xl border border-white/[0.07] p-4">
           <summary className="cursor-pointer text-sm font-semibold">Payout details <span className="font-normal text-muted">— optional now, needed before your first withdrawal</span></summary>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Field name="legal_name" label="Full name (as on CNIC)" />
@@ -87,8 +89,9 @@ export default async function SellPage() {
             original work, all samples are cleared, and my account can be suspended and earnings held if that isn&apos;t true.
           </span>
         </label>
-        <Submit>Start selling</Submit>
+        <Submit className="btn-primary px-8 py-3 text-base">Start selling</Submit>
       </ActionForm>
+      </div>
     </div>
   );
 }

@@ -25,7 +25,7 @@ export default async function AdminKits() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">Kits go live instantly. Spot-check new ones: real audio files, no samples ripped from commercial packs or songs. Take down anything that breaks the rules.</p>
-      {!kits?.length && <p className="card p-8 text-center text-muted">No kits uploaded yet.</p>}
+      {!kits?.length && <p className="rounded-3xl border border-dashed border-white/10 bg-white/[0.015] p-10 text-center text-muted">No kits uploaded yet.</p>}
       {kits?.map((k) => (
         <div key={k.id} className="card space-y-3 p-5">
           <div className="flex flex-wrap items-baseline gap-3">
@@ -40,7 +40,7 @@ export default async function AdminKits() {
               ? <a href={signed.get(`${k.producer_id}/kits/${k.id}/kit.zip`)} className="link">Download kit ZIP</a>
               : <span className="text-henna">No ZIP uploaded</span>}
           </div>
-          <ActionForm action={reviewKit} className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+          <ActionForm action={reviewKit} className="flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-3">
             <input type="hidden" name="kit_id" value={k.id} />
             {k.status === "rejected" ? (
               <>

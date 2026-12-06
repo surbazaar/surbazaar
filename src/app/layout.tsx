@@ -100,25 +100,28 @@ function IconLink({ href, label, badge, children }: { href: string; label: strin
 }
 
 function Footer() {
+  const cols: [string, [string, string][]][] = [
+    ["Marketplace", [["/beats", "Browse tracks"], ["/kits", "Sound kits"], ["/musicians", "Musicians"], ["/search", "Search"]]],
+    ["Producers", [["/sell", "Start selling"], ["/pricing", "Seller plans"], ["/studio", "Studio"]]],
+    ["Licences", [["/licences", "Licence types"], ["/verify", "Verify a licence"], ["/terms", "Terms & content rules"]]],
+  ];
   return (
-    <footer className="mt-24 border-t border-line pb-28">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 text-sm text-muted sm:grid-cols-3">
+    <footer className="relative mt-24 overflow-hidden border-t border-white/[0.06] pb-28">
+      <div className="ajrak pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+      <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 text-sm text-muted sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Logo />
-          <p className="mt-2">Original beats from Pakistani producers, licensed properly and paid for in PKR.</p>
+          <p className="mt-4 max-w-xs">Original beats from Pakistani producers, licensed properly and paid for in PKR.</p>
+          <p className="mt-6 text-xs text-muted/70">© {new Date().getFullYear()} SurBazaar</p>
         </div>
-        <div className="space-y-1">
-          <Link href="/licences" className="block hover:text-sand">Licence types</Link>
-          <Link href="/verify" className="block hover:text-sand">Verify a licence</Link>
-          <Link href="/terms" className="block hover:text-sand">Terms & content rules</Link>
-        </div>
-        <div className="space-y-1">
-          <Link href="/sell" className="block hover:text-sand">Start selling</Link>
-          <Link href="/pricing" className="block hover:text-sand">Seller plans</Link>
-          <Link href="/beats" className="block hover:text-sand">Browse tracks</Link>
-          <Link href="/kits" className="block hover:text-sand">Sound kits</Link>
-          <Link href="/musicians" className="block hover:text-sand">Musicians</Link>
-        </div>
+        {cols.map(([title, links]) => (
+          <div key={title}>
+            <h3 className="label mb-4 text-sand">{title}</h3>
+            <div className="space-y-2.5">
+              {links.map(([h, l]) => <Link key={h} href={h} className="block transition hover:translate-x-0.5 hover:text-saffron">{l}</Link>)}
+            </div>
+          </div>
+        ))}
       </div>
     </footer>
   );

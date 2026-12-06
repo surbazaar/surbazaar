@@ -3,6 +3,7 @@ import { ActionForm, Submit } from "@/components/forms";
 import { StatusBadge } from "@/components/status";
 import { signOut, updateAccount } from "@/app/actions/auth";
 import { requireUser } from "@/lib/auth";
+import { Backdrop, Eyebrow } from "@/components/page-header";
 import { date, money, pkr } from "@/lib/utils";
 
 export const metadata = { title: "My account" };
@@ -25,14 +26,16 @@ export default async function AccountPage() {
   const w = wallet?.[0];
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div className="mx-auto max-w-5xl space-y-8">
       {/* Profile header */}
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="grid h-16 w-16 place-items-center rounded-full bg-saffron text-2xl font-bold text-ink">
+      <div className="relative -mx-4 -mt-8 flex flex-wrap items-center gap-5 overflow-hidden px-4 pt-14 pb-8">
+        <Backdrop />
+        <div className="relative grid h-20 w-20 place-items-center rounded-full bg-gradient-to-br from-[#ffb15c] to-saffron text-3xl font-bold text-ink shadow-[0_15px_40px_-10px_rgb(255_139_26/0.7)]">
           {(profile.display_name || profile.email || "?").charAt(0).toUpperCase()}
         </div>
-        <div className="min-w-0">
-          <h1 className="h-display truncate text-3xl">{profile.display_name || "My account"}</h1>
+        <div className="relative min-w-0 animate-rise">
+          <Eyebrow>My account</Eyebrow>
+          <h1 className="h-display mt-2 truncate text-4xl">{profile.display_name || "My account"}</h1>
           <p className="text-sm text-muted">
             {profile.email} · <span className="text-saffron">{ROLE_LABEL[profile.role]}</span> · joined {date(user.created_at)}
           </p>
@@ -156,9 +159,9 @@ export default async function AccountPage() {
 
 function Tile({ href, label, value, hint }: { href: string; label: string; value: number; hint: string }) {
   return (
-    <Link href={href} className="card p-5 transition hover:border-saffron">
-      <div className="text-xs tracking-wide text-muted uppercase">{label}</div>
-      <div className="mt-1 text-3xl font-semibold">{value}</div>
+    <Link href={href} className="card card-hover group p-5">
+      <div className="label group-hover:text-saffron">{label}</div>
+      <div className="h-display mt-1 text-4xl">{value}</div>
       <div className="mt-1 text-xs text-muted">{hint}</div>
     </Link>
   );
@@ -166,7 +169,7 @@ function Tile({ href, label, value, hint }: { href: string; label: string; value
 
 function Mini({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-line bg-panel-2 p-3">
+    <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3">
       <div className="text-xs text-muted">{label}</div>
       <div className="mt-0.5 font-semibold">{value}</div>
     </div>

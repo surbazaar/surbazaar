@@ -18,7 +18,7 @@ export default async function AdminReports() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">Target: respond within 48 hours. Take the beat down while you investigate serious copyright claims.</p>
-      {!reports?.length && <p className="card p-8 text-center text-muted">No open reports.</p>}
+      {!reports?.length && <p className="rounded-3xl border border-dashed border-white/10 bg-white/[0.015] p-10 text-center text-muted">No open reports.</p>}
       {reports?.map((r) => (
         <div key={r.id} className="card space-y-2 p-5">
           <div className="flex flex-wrap items-baseline gap-3">
@@ -27,7 +27,7 @@ export default async function AdminReports() {
           </div>
           <p className="text-sm"><b className="text-henna">{REPORT_REASONS.find((x) => x.value === r.reason)?.label}</b> — reported {date(r.created_at)} by {r.reporter_email ?? "anonymous"}</p>
           {r.details && <p className="whitespace-pre-line text-sm text-muted">{r.details}</p>}
-          <ActionForm action={reportAction} className="flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm">
+          <ActionForm action={reportAction} className="flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-3 text-sm">
             <input type="hidden" name="report_id" value={r.id} />
             <input type="hidden" name="beat_id" value={r.beat?.id} />
             <input name="note" placeholder="Note" className="input max-w-xs" />

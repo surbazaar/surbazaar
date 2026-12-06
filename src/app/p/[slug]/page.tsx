@@ -8,6 +8,7 @@ import type { Track } from "@/components/player";
 import { messageUser } from "@/app/actions/social";
 import { getSession } from "@/lib/auth";
 import { publicUrl } from "@/lib/utils";
+import { EmptyState } from "@/components/page-header";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ tab?: string }> };
 
@@ -47,25 +48,41 @@ export default async function ProducerPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-8">
-      <div className="overflow-hidden rounded-3xl border border-line">
-        <div
-          className="ajrak h-40 bg-cover bg-center sm:h-56"
-          style={banner ? { backgroundImage: `url(${banner})` } : { backgroundColor: "#2a1f16" }}
-        />
-        <div className="flex flex-wrap items-end gap-5 bg-panel px-6 pb-6">
-          <Avatar path={p.avatar_path} name={p.stage_name} className="-mt-14 h-28 w-28 border-4 border-panel text-4xl" />
-          <div className="min-w-0 flex-1 pt-4">
+      <div className="relative -mx-4 -mt-8">
+        <div className="relative h-56 overflow-hidden sm:h-72">
+          {banner ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={banner} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          ) : (
+            <>
+              <div className="glow absolute inset-0" />
+              <div className="ajrak absolute inset-0" />
+              <div className="absolute inset-x-0 bottom-10 flex h-24 items-end justify-center gap-1.5 opacity-40">
+                {Array.from({ length: 48 }, (_, i) => (
+                  <span key={i} className="w-1.5 origin-bottom animate-wave rounded-full bg-saffron" style={{ height: `${20 + ((i * 37) % 80)}%`, animationDelay: `${(i % 12) * 0.1}s` }} />
+                ))}
+              </div>
+            </>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-ink/40 to-ink" />
+        </div>
+        <div className="relative mx-auto flex max-w-7xl flex-wrap items-end gap-6 px-4">
+          <Avatar path={p.avatar_path} name={p.stage_name} className="-mt-20 h-36 w-36 text-5xl shadow-[0_20px_60px_-10px_rgb(0_0_0/0.9)] ring-4 ring-ink" />
+          <div className="min-w-0 flex-1 animate-rise">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="h-display truncate text-4xl">{p.stage_name}</h1>
+              <h1 className="h-display truncate text-4xl sm:text-5xl">{p.stage_name}</h1>
               {p.verified && <span className="badge border-teal/60 text-teal">✓ Verified</span>}
               {p.plan === "pro" && <span className="badge border-saffron/50 text-saffron">PRO</span>}
               {p.founding && <span className="badge border-teal/50 text-teal">Founding producer</span>}
             </div>
-            <p className="mt-1 text-sm text-muted">
-              {p.city ?? "Pakistan"} · {followers ?? 0} followers · {beatRows.length} tracks · {plays.toLocaleString()} plays
-            </p>
+            <div className="mt-3 flex flex-wrap gap-6 text-sm">
+              <span className="text-muted">{p.city ?? "Pakistan"}</span>
+              {[[followers ?? 0, "followers"], [beatRows.length, "tracks"], [plays, "plays"]].map(([n, l]) => (
+                <span key={l as string}><b className="h-display text-sand">{Number(n).toLocaleString()}</b> <span className="text-muted">{l}</span></span>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2 pt-4">
+          <div className="flex flex-wrap gap-2">
             <FollowButton producerId={p.user_id} userId={user?.id ?? null} following={!!mine.data} />
             {user && user.id !== p.user_id && (
               <form action={messageUser}>
@@ -81,10 +98,10 @@ export default async function ProducerPage({ params, searchParams }: Props) {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_280px]">
         <div className="space-y-5">
-          <nav className="flex gap-2 border-b border-line">
+          <nav className="inline-flex gap-1 rounded-full border border-white/[0.07] bg-white/[0.03] p-1">
             {[["tracks", `Tracks (${beatRows.length})`], ["kits", `Sound kits (${kitRows.length})`]].map(([t, l]) => (
               <Link key={t} href={`/p/${slug}?tab=${t}`}
-                className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${tab === t ? "border-saffron text-saffron" : "border-transparent text-muted hover:text-sand"}`}>
+                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${tab === t ? "bg-saffron text-ink" : "text-muted hover:text-sand"}`}>
                 {l}
               </Link>
             ))}
@@ -94,30 +111,31 @@ export default async function ProducerPage({ params, searchParams }: Props) {
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {kitRows.map((k) => <KitCard key={k.id} kit={k} list={kitList} />)}
               </div>
-            ) : <p className="card p-8 text-center text-muted">No sound kits yet.</p>
+            ) : <EmptyState title="No sound kits yet" />
           ) : beatRows.length ? (
             <TrackList beats={beatRows} likedIds={(likes.data ?? []).map((l) => l.beat_id)} userId={user?.id ?? null} />
           ) : (
-            <p className="card p-8 text-center text-muted">No tracks live yet.</p>
+            <EmptyState title="No tracks live yet" />
           )}
         </div>
         <aside className="space-y-4">
           {p.bio && (
             <div className="card p-5">
-              <h2 className="text-sm font-semibold tracking-wide text-muted uppercase">About</h2>
+              <h2 className="label">About</h2>
               <p className="mt-2 whitespace-pre-line text-sm">{p.bio}</p>
             </div>
           )}
           {socials.length > 0 && (
             <div className="card space-y-2 p-5">
-              <h2 className="text-sm font-semibold tracking-wide text-muted uppercase">Links</h2>
+              <h2 className="label">Links</h2>
               {socials.map(([label, url]) => (
                 <a key={label} href={url} target="_blank" rel="noreferrer noopener" className="link block text-sm">{label} ↗</a>
               ))}
             </div>
           )}
-          <div className="card p-5 text-sm text-muted">
-            Want a custom beat or an exclusive? Send {p.stage_name} a message.
+          <div className="card relative overflow-hidden border-saffron/30 p-5 text-sm text-muted">
+            <div className="glow pointer-events-none absolute inset-0 opacity-60" />
+            <span className="relative">Want a custom beat or an exclusive? Send {p.stage_name} a message.</span>
           </div>
         </aside>
       </div>

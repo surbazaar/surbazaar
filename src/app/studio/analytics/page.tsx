@@ -18,7 +18,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="h-display text-3xl">Analytics</h1>
+        <h1 className="h-display text-3xl sm:text-4xl">Analytics</h1>
         <div className="flex gap-2 text-sm">
           {[7, 30, 90].map((d) => (
             <Link key={d} href={`/studio/analytics?days=${d}`} className={d === days ? "btn-primary" : "btn-ghost"}>{d} days</Link>

@@ -36,7 +36,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
       {status === "pending_payment" && (
         <p className="text-sm text-muted">Match the reference/transaction ID with your bank or wallet statement, then mark as paid. Large orders: double-check before confirming.</p>
       )}
-      {!orders?.length && <p className="card p-8 text-center text-muted">No orders.</p>}
+      {!orders?.length && <p className="rounded-3xl border border-dashed border-white/10 bg-white/[0.015] p-10 text-center text-muted">No orders.</p>}
       {orders?.map((o) => (
         <div key={o.id} className="card space-y-2 p-5">
           <div className="flex flex-wrap items-center gap-3">
@@ -55,7 +55,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
           </ul>
           {o.admin_note && <p className="text-xs text-muted">Note: {o.admin_note}</p>}
           {(o.status === "pending_payment" || o.status === "paid") && (
-            <ActionForm action={orderAction} className="flex flex-wrap items-center gap-2 border-t border-line pt-3"
+            <ActionForm action={orderAction} className="flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-3"
               confirm={o.status === "paid" ? "Refund this order? Licences will be revoked and producer earnings reversed." : undefined}>
               <input type="hidden" name="order_id" value={o.id} />
               <input name="note" placeholder="Internal note (bank ref, reason…)" className="input max-w-sm" />

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AuthShell } from "@/components/auth-shell";
 import { ActionForm, Submit } from "@/components/forms";
 import { signUp } from "@/app/actions/auth";
 
@@ -7,10 +8,8 @@ export const metadata = { title: "Create account" };
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next = "/" } = await searchParams;
   return (
-    <div className="mx-auto max-w-sm">
-      <h1 className="h-display text-3xl">Join SurBazaar</h1>
-      <p className="mt-2 text-sm text-muted">One account to buy licences — and to sell your own beats whenever you want.</p>
-      <ActionForm action={signUp} className="card mt-6 space-y-4 p-6">
+    <AuthShell eyebrow="Join free" title="Your sound starts" accent="here." sub="One account to buy licences — and to sell your own beats whenever you want.">
+      <ActionForm action={signUp} className="card space-y-5 p-7">
         <input type="hidden" name="next" value={next} />
         <div>
           <label className="label" htmlFor="name">Name</label>
@@ -32,6 +31,6 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       <p className="mt-4 text-sm text-muted">
         Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`} className="link">Sign in</Link>
       </p>
-    </div>
+    </AuthShell>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
+import { EmptyState, PageHeader } from "@/components/page-header";
 import { date } from "@/lib/utils";
 
 export const metadata = { title: "Messages" };
@@ -13,20 +14,19 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   const convs = (data ?? []) as Conv[];
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="h-display text-4xl">Messages</h1>
+    <div className="space-y-6">
+      <PageHeader eyebrow="Inbox" title="Your" accent="messages" sub="Custom beats, exclusives and collabs — talk to producers directly." />
+      <div className="mx-auto max-w-3xl space-y-6">
       {error && <p className="card border-henna/50 p-4 text-sm text-henna">{error}</p>}
       {!convs.length ? (
-        <div className="card p-10 text-center text-muted">
-          No conversations yet. Open a producer&apos;s page or a beat and tap <b className="text-sand">Message</b> to ask
-          about a custom beat, an exclusive or a collab.
-          <div className="mt-4"><Link href="/musicians" className="btn-primary">Find musicians</Link></div>
-        </div>
+        <EmptyState title="No conversations yet" href="/musicians" cta="Find musicians">
+          Open a producer&apos;s page or a beat and tap Message to ask about a custom beat, an exclusive or a collab.
+        </EmptyState>
       ) : (
-        <div className="card divide-y divide-line overflow-hidden">
+        <div className="card divide-y divide-white/[0.06] overflow-hidden">
           {convs.map((c) => (
-            <Link key={c.id} href={`/messages/${c.id}`} className="flex items-center gap-4 p-4 hover:bg-panel-2">
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-saffron font-bold text-ink">
+            <Link key={c.id} href={`/messages/${c.id}`} className="flex items-center gap-4 p-4 transition hover:bg-white/[0.03]">
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#ffb15c] to-saffron font-bold text-ink">
                 {c.other_name.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0 flex-1">
@@ -41,6 +41,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

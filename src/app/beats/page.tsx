@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BEAT_SELECT, type BeatRow } from "@/components/beat-card";
 import { TrackList } from "@/components/track-list";
 import { getSession } from "@/lib/auth";
+import { EmptyState, PageHeader } from "@/components/page-header";
 import { GENRES, INSTRUMENTS, KEYS, MOODS, genreLabel } from "@/lib/constants";
 
 export const metadata = { title: "Tracks" };
@@ -39,15 +40,17 @@ export default async function BeatsPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="h-display text-4xl">Tracks</h1>
-          <p className="mt-1 text-sm text-muted">{count ?? 0} tracks{sp.genre ? ` in ${genreLabel(sp.genre)}` : ""}</p>
-        </div>
-        <div className="flex gap-2 text-sm">
-          <Link href={link({ sort: undefined })} className={sp.sort !== "popular" ? "btn-primary" : "btn-ghost"}>Newest</Link>
-          <Link href={link({ sort: "popular" })} className={sp.sort === "popular" ? "btn-primary" : "btn-ghost"}>Most played</Link>
-        </div>
+      <PageHeader eyebrow="Marketplace" title={sp.genre ? genreLabel(sp.genre) : "Browse"} accent="tracks"
+        sub={`${count ?? 0} ${count === 1 ? "track" : "tracks"} from producers across Pakistan — preview free, licence in PKR.`}>
+        <Link href={link({ sort: undefined })} className={sp.sort !== "popular" ? "btn-primary" : "btn-ghost"}>Newest</Link>
+        <Link href={link({ sort: "popular" })} className={sp.sort === "popular" ? "btn-primary" : "btn-ghost"}>Most played</Link>
+      </PageHeader>
+
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        <Link href={link({ genre: undefined })} className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-semibold transition ${!sp.genre ? "border-saffron bg-saffron/15 text-saffron" : "border-white/10 text-muted hover:border-saffron/60 hover:text-sand"}`}>All genres</Link>
+        {GENRES.map((g) => (
+          <Link key={g.value} href={link({ genre: g.value })} className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-semibold whitespace-nowrap transition ${sp.genre === g.value ? "border-saffron bg-saffron/15 text-saffron" : "border-white/10 text-muted hover:border-saffron/60 hover:text-sand"}`}>{g.label}</Link>
+        ))}
       </div>
 
       {/* Filter bar */}
@@ -81,7 +84,7 @@ export default async function BeatsPage({ searchParams }: { searchParams: Promis
       {beats.length ? (
         <TrackList beats={beats} likedIds={(likes.data ?? []).map((l) => l.beat_id)} userId={user?.id ?? null} />
       ) : (
-        <div className="card p-10 text-center text-muted">No tracks match these filters yet.</div>
+        <EmptyState title="No tracks here yet" href="/beats" cta="Clear filters">Try a different genre, mood or BPM range — new beats drop every day.</EmptyState>
       )}
 
       {pages > 1 && (

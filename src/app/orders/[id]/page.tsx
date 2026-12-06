@@ -5,6 +5,7 @@ import { StatusBadge } from "@/components/status";
 import { cancelOrder, submitReference } from "@/app/actions/shop";
 import { requireUser } from "@/lib/auth";
 import { LICENCE_FILES, LICENCES, type LicenceType } from "@/lib/constants";
+import { PageHeader } from "@/components/page-header";
 import { date, pkr } from "@/lib/utils";
 
 export const metadata = { title: "Order" };
@@ -31,16 +32,16 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const { data: s } = await supabase.from("site_settings").select("*").single();
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="h-display text-4xl">Order <span className="font-mono text-3xl text-saffron">{order.order_number}</span></h1>
+    <div className="space-y-6">
+      <PageHeader eyebrow="Order" title={<span className="font-mono">{order.order_number}</span>} small
+        sub={<>Placed {date(order.created_at)} · Licensee: <b className="text-sand">{order.buyer_name}</b></>}>
         <StatusBadge status={order.status} />
-      </div>
-      <p className="text-sm text-muted">Placed {date(order.created_at)} · Licensee: <b className="text-sand">{order.buyer_name}</b></p>
+      </PageHeader>
+      <div className="mx-auto max-w-3xl space-y-6">
 
       {order.status === "pending_payment" && (
-        <div className="card space-y-4 border-saffron/50 p-6">
-          <h2 className="text-lg font-semibold">Pay {pkr(order.total_pkr)} to complete your order</h2>
+        <div className="card space-y-4 border-saffron/50 p-6 shadow-[0_30px_80px_-40px_rgb(255_139_26/0.6)]">
+          <h2 className="h-display text-xl">Pay {pkr(order.total_pkr)} to complete your order</h2>
           <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[160px_1fr]">
             {s?.bank_name && (<><dt className="text-muted">Bank</dt><dd>{s.bank_name}</dd></>)}
             {s?.account_title && (<><dt className="text-muted">Account title</dt><dd>{s.account_title}</dd></>)}
@@ -110,6 +111,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         })}
       </div>
       {order.status === "paid" && <p className="text-xs text-muted">Download links are generated fresh each time and expire after a few minutes.</p>}
+      </div>
     </div>
   );
 }

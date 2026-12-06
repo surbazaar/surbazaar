@@ -11,6 +11,7 @@ import { addToCart, claimFree, reportBeat } from "@/app/actions/shop";
 import { getSession } from "@/lib/auth";
 import { LICENCE_ORDER, LICENCES, REPORT_REASONS, genreLabel, type LicenceType } from "@/lib/constants";
 import { date, pkr, publicUrl } from "@/lib/utils";
+import { ArtHero, Eyebrow, SectionTitle } from "@/components/page-header";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -61,12 +62,16 @@ export default async function BeatPage({ params }: Props) {
         </div>
       )}
 
-      <div className="grid gap-8 md:grid-cols-[280px_1fr]">
-        <Artwork path={beat.artwork_path} title={beat.title} className="rounded-2xl border border-line" />
-        <div className="min-w-0 space-y-4">
+      <ArtHero image={publicUrl(beat.artwork_path)}>
+      <div className="grid items-end gap-8 md:grid-cols-[300px_1fr]">
+        <div className="animate-rise">
+          <Artwork path={beat.artwork_path} title={beat.title} className="rounded-3xl shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9)] ring-1 ring-white/10" />
+        </div>
+        <div className="min-w-0 space-y-5 animate-rise [animation-delay:100ms]">
           <div>
-            <h1 className="h-display text-4xl">{beat.title}</h1>
-            <p className="mt-1 text-muted">
+            <Eyebrow>{genreLabel(beat.genre)}{beat.bpm != null ? ` · ${beat.bpm} BPM` : ""}{beat.musical_key ? ` · ${beat.musical_key}` : ""}</Eyebrow>
+            <h1 className="h-display mt-3 text-4xl leading-[1.05] break-words sm:text-5xl lg:text-6xl">{beat.title}</h1>
+            <p className="mt-3 text-lg text-muted">
               by{" "}
               <Link href={`/p/${beat.producer.slug}`} className="link">{beat.producer.stage_name}</Link>
               {beat.producer.city && ` · ${beat.producer.city}`}
@@ -81,18 +86,17 @@ export default async function BeatPage({ params }: Props) {
                   <button className="btn-ghost">Message</button>
                 </form>
               )}
-              <span className="text-xs text-muted">{beat.plays} plays</span>
+              <span className="badge"><svg viewBox="0 0 24 24" className="h-3 w-3" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>{beat.plays} plays</span>
             </div>
           </div>
+          <div className="rounded-3xl border border-white/10 bg-ink/50 p-4 backdrop-blur">
           {src ? (
             <Waveform track={{ id: beat.id, title: beat.title, producer: beat.producer.stage_name, src }} />
           ) : (
             <p className="text-sm text-muted">No preview uploaded.</p>
           )}
+          </div>
           <div className="flex flex-wrap gap-2">
-            <span className="badge">{genreLabel(beat.genre)}</span>
-            {beat.bpm != null && <span className="badge">{beat.bpm} BPM</span>}
-            {beat.musical_key && <span className="badge">{beat.musical_key}</span>}
             {beat.moods.map((m: string) => <span key={m} className="badge">{m}</span>)}
             {beat.instruments.map((m: string) => <span key={m} className="badge">{m}</span>)}
             {beat.ai_generated && (
@@ -101,35 +105,36 @@ export default async function BeatPage({ params }: Props) {
           </div>
           {beat.description && <p className="max-w-2xl whitespace-pre-line text-sm text-muted">{beat.description}</p>}
           {beat.tags.length > 0 && (
-            <p className="text-xs text-muted">Tags: {beat.tags.map((t: string) => `#${t}`).join(" ")}</p>
+            <div className="flex flex-wrap gap-2 text-xs">{beat.tags.map((t: string) => <Link key={t} href={`/search?q=${encodeURIComponent(t)}`} className="text-muted hover:text-saffron">#{t}</Link>)}</div>
           )}
         </div>
       </div>
+      </ArtHero>
 
       {live && !isOwner && (
         <section className="grid gap-6 lg:grid-cols-[1fr_340px]">
           <div>
-            <h2 className="h-display text-2xl">Choose a licence</h2>
+            <SectionTitle>Choose a licence</SectionTitle>
             {paid.length ? (
-              <ActionForm action={addToCart} className="mt-4 space-y-3">
+              <ActionForm action={addToCart} className="space-y-3">
                 <input type="hidden" name="beat_id" value={beat.id} />
                 {paid.map((l, i) => {
                   const info = LICENCES[l.licence_type];
                   return (
-                    <label key={l.licence_type} className="card flex cursor-pointer items-start gap-4 p-4 has-[:checked]:border-saffron">
+                    <label key={l.licence_type} className="card group relative flex cursor-pointer items-start gap-4 overflow-hidden rounded-2xl p-5 transition hover:border-white/20 has-[:checked]:border-saffron has-[:checked]:bg-saffron/[0.06] has-[:checked]:shadow-[0_0_0_1px_rgb(255_139_26/0.5),0_20px_50px_-25px_rgb(255_139_26/0.5)]">
                       <input type="radio" name="licence" value={l.licence_type} defaultChecked={i === 0} className="mt-1 accent-saffron" />
                       <div className="flex-1">
                         <div className="flex items-baseline justify-between gap-3">
-                          <span className="font-semibold">{info.name}</span>
-                          <span className="font-semibold text-saffron">{pkr(l.price_pkr)}</span>
+                          <span className="text-base font-bold">{info.name}{l.licence_type === "exclusive" && <span className="badge ml-2 border-henna/50 text-henna">One buyer only</span>}</span>
+                          <span className="h-display text-xl text-saffron">{pkr(l.price_pkr)}</span>
                         </div>
-                        <div className="text-xs text-muted">{info.files} · {info.summary}</div>
+                        <div className="mt-1 text-xs text-muted">{info.files} · {info.summary}</div>
                       </div>
                     </label>
                   );
                 })}
-                <div className="flex items-center gap-4">
-                  <Submit>Add to cart</Submit>
+                <div className="flex items-center gap-4 pt-2">
+                  <Submit className="btn-primary px-8 py-3 text-base">Add to cart</Submit>
                   <Link href="/licences" className="text-sm text-muted hover:text-sand">Compare licence terms</Link>
                 </div>
               </ActionForm>
@@ -139,8 +144,9 @@ export default async function BeatPage({ params }: Props) {
           </div>
 
           {free && (
-            <div className="card h-fit p-5">
-              <h3 className="font-semibold">Free for non-profit use</h3>
+            <div className="card h-fit p-6 lg:mt-12">
+              <span className="badge border-teal/50 text-teal">Free</span>
+              <h3 className="h-display mt-3 text-lg">Free for non-profit use</h3>
               <p className="mt-1 text-xs text-muted">{LICENCES.free.summary} You get the tagged MP3 and a licence PDF.</p>
               {user ? (
                 <ActionForm action={claimFree} className="mt-4 space-y-3">
@@ -168,15 +174,12 @@ export default async function BeatPage({ params }: Props) {
 
       {more && more.length > 0 && (
         <section>
-          <div className="mb-3 flex items-end justify-between">
-            <h2 className="h-display text-2xl">More from {beat.producer.stage_name}</h2>
-            <Link href={`/p/${beat.producer.slug}`} className="text-sm text-muted hover:text-saffron">See all →</Link>
-          </div>
+          <SectionTitle action={<Link href={`/p/${beat.producer.slug}`} className="text-sm text-muted hover:text-saffron">See all →</Link>}>More from {beat.producer.stage_name}</SectionTitle>
           <TrackList beats={more as unknown as BeatRow[]} userId={user?.id ?? null} numbered={false} />
         </section>
       )}
 
-      <section className="grid gap-6 border-t border-line pt-8 text-sm text-muted md:grid-cols-2">
+      <section className="grid gap-6 border-t border-white/[0.07] pt-8 text-sm text-muted md:grid-cols-2">
         <div>
           <h3 className="font-semibold text-sand">Proof of upload</h3>
           <p className="mt-1">

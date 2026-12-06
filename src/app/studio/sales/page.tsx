@@ -18,9 +18,9 @@ export default async function SalesPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="h-display text-3xl">Sales</h1>
+      <h1 className="h-display text-3xl sm:text-4xl">Sales</h1>
       {!rows.length ? (
-        <p className="card p-8 text-center text-muted">No sales yet. Share your store link on Instagram to get your first one.</p>
+        <p className="rounded-3xl border border-dashed border-white/10 bg-white/[0.015] p-10 text-center text-muted">No sales yet. Share your store link on Instagram to get your first one.</p>
       ) : (
         <div className="card overflow-x-auto">
           <table className="data-table">

@@ -4,6 +4,7 @@ import { TrackList } from "@/components/track-list";
 import { Avatar } from "@/components/avatar";
 import { FollowButton } from "@/components/social";
 import type { Track } from "@/components/player";
+import { EmptyState, PageHeader } from "@/components/page-header";
 import { requireUser } from "@/lib/auth";
 
 export const metadata = { title: "Feed" };
@@ -28,21 +29,15 @@ export default async function FeedPage() {
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_300px]">
       <div className="space-y-8">
-        <div>
-          <h1 className="h-display text-4xl">Your feed</h1>
-          <p className="mt-1 text-sm text-muted">New drops from the {ids.length} {ids.length === 1 ? "musician" : "musicians"} you follow.</p>
-        </div>
+        <PageHeader eyebrow="Following" title="Your" accent="feed" sub={`New drops from the ${ids.length} ${ids.length === 1 ? "musician" : "musicians"} you follow.`} />
         {!ids.length ? (
-          <div className="card p-10 text-center text-muted">
-            Follow producers to see their new beats and kits here.
-            <div className="mt-4"><Link href="/musicians" className="btn-primary">Find musicians</Link></div>
-          </div>
+          <EmptyState title="Your feed is quiet" href="/musicians" cta="Find musicians">Follow producers to see their new beats and kits here.</EmptyState>
         ) : (
           <>
             {(beats ?? []).length ? (
               <TrackList beats={beats as unknown as BeatRow[]} likedIds={(likes ?? []).map((l) => l.beat_id)} userId={user.id} />
             ) : (
-              <div className="card p-8 text-center text-muted">No new tracks from people you follow yet.</div>
+              <EmptyState title="No new tracks yet">The people you follow haven&apos;t dropped anything new.</EmptyState>
             )}
             {kitRows.length > 0 && (
               <section>
@@ -56,10 +51,10 @@ export default async function FeedPage() {
         )}
       </div>
 
-      <aside className="space-y-3">
-        <h2 className="text-sm font-semibold tracking-wide text-muted uppercase">Who to follow</h2>
+      <aside className="space-y-3 lg:pt-16">
+        <h2 className="label">Who to follow</h2>
         {suggestions.length ? suggestions.map((m) => (
-          <div key={m.user_id} className="card flex items-center gap-3 p-3">
+          <div key={m.user_id} className="card card-hover flex items-center gap-3 rounded-2xl p-3">
             <Avatar path={m.avatar_path} name={m.stage_name} className="h-10 w-10" />
             <Link href={`/p/${m.slug}`} className="min-w-0 flex-1">
               <div className="truncate text-sm font-semibold hover:text-saffron">{m.stage_name}</div>

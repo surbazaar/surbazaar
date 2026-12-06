@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { FollowButton } from "@/components/social";
+import { EmptyState, PageHeader } from "@/components/page-header";
 import { getSession } from "@/lib/auth";
 
 export const metadata = { title: "Musicians" };
@@ -19,24 +20,21 @@ export default async function MusiciansPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="h-display text-4xl">Musicians</h1>
-          <p className="mt-1 text-sm text-muted">Vetted producers from across Pakistan.</p>
-        </div>
+      <PageHeader eyebrow="Community" title="Meet the" accent="musicians" sub="Producers from Karachi to Peshawar. Follow them to get their new drops in your feed.">
         <form className="flex gap-2">
           <input name="q" defaultValue={q} placeholder="Search by name or city" className="input w-64" />
           <button className="btn-primary">Search</button>
         </form>
-      </div>
+      </PageHeader>
       {!list.length ? (
-        <div className="card p-10 text-center text-muted">No musicians found.</div>
+        <EmptyState title="No musicians found" href="/sell" cta="Start selling">Try another name or city — or be the first producer here.</EmptyState>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {list.map((m) => (
-            <div key={m.user_id} className="card flex flex-col items-center p-5 text-center">
+            <div key={m.user_id} className="card card-hover group relative flex flex-col items-center overflow-hidden p-5 text-center">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-saffron/15 to-transparent opacity-0 transition group-hover:opacity-100" />
               <Link href={`/p/${m.slug}`}>
-                <Avatar path={m.avatar_path} name={m.stage_name} className="h-24 w-24 text-3xl" />
+                <Avatar path={m.avatar_path} name={m.stage_name} className="relative h-24 w-24 text-3xl ring-2 ring-white/10 transition group-hover:ring-saffron" />
               </Link>
               <Link href={`/p/${m.slug}`} className="mt-3 max-w-full truncate font-semibold hover:text-saffron">{m.stage_name}</Link>
               <div className="text-xs text-muted">{m.city ?? "Pakistan"}</div>

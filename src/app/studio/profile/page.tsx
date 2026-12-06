@@ -12,7 +12,7 @@ export default async function ProfilePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="h-display text-3xl">Store profile</h1>
+        <h1 className="h-display text-3xl sm:text-4xl">Store profile</h1>
         <Link href={`/p/${producer.slug}`} className="link text-sm">View public page →</Link>
       </div>
       <div className="card grid gap-6 p-6 sm:grid-cols-2">

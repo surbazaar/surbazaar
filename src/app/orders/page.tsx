@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { date, pkr } from "@/lib/utils";
+import { EmptyState, PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status";
 
 export const metadata = { title: "My licences" };
@@ -15,9 +16,9 @@ export default async function OrdersPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="h-display text-4xl">My licences</h1>
+      <PageHeader eyebrow="Purchases" title="My" accent="licences" sub="Your orders, downloads and licence PDFs." />
       {!orders?.length ? (
-        <div className="card p-8 text-center text-muted">No orders yet. <Link href="/beats" className="link">Find a beat</Link></div>
+        <EmptyState title="No licences yet" href="/beats" cta="Find a beat">Once you buy or claim a beat, your files and licence PDF live here.</EmptyState>
       ) : (
         <div className="card overflow-x-auto">
           <table className="data-table">

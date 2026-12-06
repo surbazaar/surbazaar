@@ -4,6 +4,7 @@ import { StatusBadge } from "@/components/status";
 import { updateStore } from "@/app/actions/producer";
 import { requireProducer } from "@/lib/auth";
 import { genreLabel } from "@/lib/constants";
+import { EmptyState } from "@/components/page-header";
 import { date, money, pkr } from "@/lib/utils";
 
 export const metadata = { title: "Studio" };
@@ -61,7 +62,7 @@ export default async function StudioPage() {
             </table>
           </div>
         ) : (
-          <p className="card mt-4 p-8 text-center text-muted">No beats yet. Upload your first one!</p>
+          <div className="mt-4"><EmptyState title="No beats yet" href="/studio/upload" cta="Upload your first beat">It goes live the moment you publish.</EmptyState></div>
         )}
       </div>
 
@@ -80,9 +81,9 @@ export default async function StudioPage() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="card p-4">
-      <div className="text-xs tracking-wide text-muted uppercase">{label}</div>
-      <div className="mt-1 text-xl font-semibold">{value}</div>
+    <div className="card card-hover p-5">
+      <div className="label">{label}</div>
+      <div className="h-display mt-1 text-2xl">{value}</div>
     </div>
   );
 }

@@ -1,14 +1,16 @@
+import { PageHeader } from "@/components/page-header";
 export const metadata = { title: "Terms & content rules" };
 
 export default function TermsPage() {
   return (
-    <article className="mx-auto max-w-2xl space-y-6 text-sm leading-relaxed text-muted">
-      <h1 className="h-display text-4xl text-sand">Terms & content rules</h1>
-      <p className="rounded-xl border border-saffron/40 p-4 text-saffron">
+    <article className="space-y-8 text-sm leading-relaxed text-muted">
+      <PageHeader eyebrow="Legal" title="Terms &" accent="content rules" small />
+      <div className="mx-auto max-w-3xl space-y-6">
+      <p className="rounded-2xl border border-saffron/40 bg-saffron/[0.06] p-4 text-saffron">
         Draft for the MVP. Have these reviewed by a Pakistani lawyer (copyright and contracts) before public launch.
       </p>
-      <section>
-        <h2 className="text-lg font-semibold text-sand">Producer agreement (summary)</h2>
+      <section className="card p-6">
+        <h2 className="h-display text-lg text-sand">Producer agreement (summary)</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>You confirm you own every beat you upload, and all samples are cleared or royalty-free.</li>
           <li>You grant SurBazaar the right to sell licences for your beats on the terms shown on the licence page.</li>
@@ -17,8 +19,8 @@ export default function TermsPage() {
           <li>Earnings are held for 7 days, then can be withdrawn once your balance reaches PKR 2,000. Payouts run weekly.</li>
         </ul>
       </section>
-      <section>
-        <h2 className="text-lg font-semibold text-sand">Content rules</h2>
+      <section className="card p-6">
+        <h2 className="h-display text-lg text-sand">Content rules</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>No uncleared samples from Bollywood, Coke Studio or other commercial songs. Covers and remixes of copyrighted songs are not allowed.</li>
           <li>&quot;Type beat&quot; tags are allowed, but you may not use an artist&apos;s vocals, use their name in artwork, or imply endorsement.</li>
@@ -26,21 +28,22 @@ export default function TermsPage() {
           <li>Preview MP3s must carry an audible voice tag. Full-quality files stay private and are delivered only to licensed buyers.</li>
         </ul>
       </section>
-      <section>
-        <h2 className="text-lg font-semibold text-sand">Takedowns and disputes</h2>
+      <section className="card p-6">
+        <h2 className="h-display text-lg text-sand">Takedowns and disputes</h2>
         <p className="mt-2">
           Use the &quot;Report this beat&quot; link on any beat page. We review reports within 48 hours and may remove a
           beat while we investigate. Uploads go live without pre-approval, so breaking these rules can lead to
           takedowns, suspension and held earnings. Buyers affected by a confirmed claim are refunded.
         </p>
       </section>
-      <section>
-        <h2 className="text-lg font-semibold text-sand">Privacy</h2>
+      <section className="card p-6">
+        <h2 className="h-display text-lg text-sand">Privacy</h2>
         <p className="mt-2">
           We store your name, email and order history. Producer CNIC and payout details are visible only to the
           producer and SurBazaar admins, and are used for verification and payouts.
         </p>
       </section>
+      </div>
     </article>
   );
 }

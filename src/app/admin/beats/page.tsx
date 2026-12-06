@@ -34,7 +34,7 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
         Uploads go live instantly. Spot-check new ones here: voice tag on the preview, correct tags, no recognisable
         commercial samples, AI use declared. Take down anything that breaks the rules — the producer sees your note.
       </p>
-      {!beats?.length && <p className="card p-8 text-center text-muted">No uploads yet.</p>}
+      {!beats?.length && <p className="rounded-3xl border border-dashed border-white/10 bg-white/[0.015] p-10 text-center text-muted">No uploads yet.</p>}
       {beats?.map((b) => (
         <div key={b.id} className="card space-y-3 p-5">
           <div className="flex flex-wrap items-baseline gap-3">
@@ -55,7 +55,7 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
             ))}
           </div>
           {b.tags.length > 0 && <p className="text-xs text-muted">Tags: {b.tags.join(", ")}</p>}
-          <ActionForm action={reviewBeat} className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+          <ActionForm action={reviewBeat} className="flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-3">
             <input type="hidden" name="beat_id" value={b.id} />
             {b.status === "rejected" ? (
               <>

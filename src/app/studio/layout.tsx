@@ -1,6 +1,7 @@
-import Link from "next/link";
+import { Backdrop, Eyebrow } from "@/components/page-header";
+import { SubNav } from "@/components/sub-nav";
 
-const LINKS = [
+const LINKS: [string, string][] = [
   ["/studio", "Dashboard"],
   ["/studio/upload", "Upload beat"],
   ["/studio/kits", "Sound kits"],
@@ -14,11 +15,16 @@ const LINKS = [
 
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="space-y-6">
-      <nav className="flex gap-2 overflow-x-auto border-b border-line pb-4 text-sm">
-        <span className="h-display mr-3 shrink-0 text-xl">Studio</span>
-        {LINKS.map(([h, l]) => <Link key={h} href={h} className="btn-ghost shrink-0">{l}</Link>)}
-      </nav>
+    <div className="space-y-8">
+      <div className="relative -mx-4 -mt-8 overflow-hidden border-b border-white/[0.06] px-4 pt-8 pb-5">
+        <Backdrop />
+        <div className="relative space-y-4">
+          <div className="flex items-center gap-3">
+            <Eyebrow>Producer studio</Eyebrow>
+          </div>
+          <SubNav links={LINKS} exact={["/studio"]} />
+        </div>
+      </div>
       {children}
     </div>
   );
