@@ -31,7 +31,7 @@ export default async function WalletPage() {
         <div className="card p-6">
           <div className="text-xs tracking-wide text-muted uppercase">Available to withdraw</div>
           <div className="mt-1 text-3xl font-semibold text-saffron">{money(w.available_pkr)}</div>
-          <div className="mt-1 text-sm text-muted">+ {money(w.on_hold_pkr)} on hold (sales clear after {HOLD_DAYS} days)</div>
+          <div className="mt-1 text-sm text-muted">+ {money(w.on_hold_pkr)} in review — each sale is released {HOLD_DAYS} days after the buyer&apos;s payment is confirmed</div>
           <ActionForm action={requestPayout} className="mt-5 flex gap-2">
             <input name="amount" type="number" min={MIN_PAYOUT} max={Math.max(MIN_PAYOUT, w.available_pkr)} defaultValue={w.available_pkr >= MIN_PAYOUT ? w.available_pkr : ""} required className="input" placeholder={`Min ${MIN_PAYOUT}`} />
             <Submit>Request payout</Submit>

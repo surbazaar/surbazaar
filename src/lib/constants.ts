@@ -134,7 +134,7 @@ export const REPORT_REASONS = [
 ] as const;
 
 export const MIN_PAYOUT = 2000;
-export const HOLD_DAYS = 7;
+export const HOLD_DAYS = 14;
 
 export function genreLabel(v: string) {
   return GENRES.find((g) => g.value === v)?.label ?? v;

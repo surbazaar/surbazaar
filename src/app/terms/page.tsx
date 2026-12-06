@@ -16,7 +16,7 @@ export default function TermsPage() {
           <li>You grant SurBazaar the right to sell licences for your beats on the terms shown on the licence page.</li>
           <li>You accept liability if a claim of ownership turns out to be false. Repeat offenders are banned.</li>
           <li>You keep 80% of each sale on the free plan (founding producers: 100% for the first 6 months).</li>
-          <li>Earnings are held for 7 days, then can be withdrawn once your balance reaches PKR 2,000. Payouts run weekly.</li>
+          <li>Each sale stays in review for 14 days after the buyer&apos;s payment is confirmed (to cover refunds and copyright claims), then can be withdrawn once your balance reaches PKR 2,000. Payouts run weekly.</li>
         </ul>
       </section>
       <section className="card p-6">

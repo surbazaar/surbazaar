@@ -3,7 +3,7 @@ import { ActionForm, Submit } from "@/components/forms";
 import { StatusBadge } from "@/components/status";
 import { updateStore } from "@/app/actions/producer";
 import { requireProducer } from "@/lib/auth";
-import { genreLabel } from "@/lib/constants";
+import { HOLD_DAYS, genreLabel } from "@/lib/constants";
 import { EmptyState } from "@/components/page-header";
 import { date, money, pkr } from "@/lib/utils";
 
@@ -24,7 +24,7 @@ export default async function StudioPage() {
     <div className="space-y-8">
       <div className="grid gap-4 sm:grid-cols-4">
         <Stat label="Available" value={money(w?.available_pkr)} />
-        <Stat label="On 7-day hold" value={money(w?.on_hold_pkr)} />
+        <Stat label={`In review (${HOLD_DAYS} days)`} value={money(w?.on_hold_pkr)} />
         <Stat label="Lifetime earnings" value={money(w?.lifetime_pkr)} />
         <Stat label="Beats used" value={`${active} / ${producer.beat_limit}`} />
       </div>

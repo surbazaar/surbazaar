@@ -79,7 +79,7 @@ export default async function AccountPage() {
             </p>
             <div className="grid gap-4 sm:grid-cols-3">
               <Mini label="Available" value={money(w?.available_pkr)} />
-              <Mini label="On 7-day hold" value={money(w?.on_hold_pkr)} />
+              <Mini label="In review (14 days)" value={money(w?.on_hold_pkr)} />
               <Mini label="Lifetime earnings" value={money(w?.lifetime_pkr)} />
             </div>
             <div className="flex flex-wrap gap-2">
