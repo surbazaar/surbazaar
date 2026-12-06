@@ -14,13 +14,23 @@ export function LogoMark({ className = "h-8 w-8", animated = false }: { classNam
       <defs>
         <mask id={animated ? "sb-mask-anim" : "sb-mask"}>
           <rect width="182" height="202" fill="white" />
-          {bars.map((b, i) => (
-            <rect
-              key={i} x={b.x} y={b.y} width="15" height={b.h} rx="7.5" fill="black"
-              className={animated ? "origin-center animate-wave [transform-box:fill-box]" : undefined}
-              style={animated ? { animationDelay: `${i * 0.12}s` } : undefined}
-            />
-          ))}
+          {bars.map((b, i) => {
+            // Animate size around each bar's centre with SVG attributes (CSS transforms inside masks
+            // are unreliable in some browsers and made the bars jump out of the bag).
+            const cy = b.y + b.h / 2, lo = b.h * 0.35;
+            return (
+              <rect key={i} x={b.x} y={b.y} width="15" height={b.h} rx="7.5" fill="black">
+                {animated && (
+                  <>
+                    <animate attributeName="height" dur="1.2s" begin={`${i * 0.12}s`} repeatCount="indefinite" calcMode="spline"
+                      keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" values={`${lo};${b.h};${lo}`} />
+                    <animate attributeName="y" dur="1.2s" begin={`${i * 0.12}s`} repeatCount="indefinite" calcMode="spline"
+                      keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" values={`${cy - lo / 2};${b.y};${cy - lo / 2}`} />
+                  </>
+                )}
+              </rect>
+            );
+          })}
         </mask>
       </defs>
       <path d="M55 64 V43.5 A36 36 0 0 1 127 43.5 V64" fill="none" stroke="#FF8B1A" strokeWidth="15" strokeLinecap="round" />
