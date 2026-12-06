@@ -230,6 +230,37 @@ export async function updateSocials(_: ActionResult, fd: FormData): Promise<Acti
   return { ok: "Profile saved." };
 }
 
+// ---------- Licence terms ----------
+export async function saveLicenceSettings(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const { supabase, user } = await me();
+  const int = (k: string) => Number.parseInt(str(fd, k), 10);
+  const row = {
+    producer_id: user.id,
+    credit_name: str(fd, "credit_name") || null,
+    publishing_pct: int("publishing_pct"),
+    basic_streams: int("basic_streams"),
+    basic_videos: int("basic_videos"),
+    basic_paid_shows: fd.get("basic_paid_shows") === "on",
+    basic_radio: int("basic_radio"),
+    premium_streams: int("premium_streams"),
+    premium_videos: int("premium_videos"),
+    premium_paid_shows: fd.get("premium_paid_shows") === "on",
+    premium_radio: int("premium_radio"),
+    updated_at: new Date().toISOString(),
+  };
+  if (Object.values(row).some((v) => typeof v === "number" && Number.isNaN(v))) return { error: "Please fill every field." };
+  if (row.credit_name && (row.credit_name.length < 2 || row.credit_name.length > 40)) return { error: "Credit name must be 2–40 characters." };
+  const { error } = await supabase.from("producer_licence_settings").upsert(row);
+  if (error) {
+    if (error.message.includes("premium_not_below_basic"))
+      return { error: "Premium must give at least as much as Basic (streams, videos, radio and paid shows)." };
+    return { error: errMsg(error) };
+  }
+  revalidatePath("/studio/licences");
+  revalidatePath("/beats", "layout");
+  return { ok: "Licence terms saved. New sales use these terms; earlier sales keep the terms they were bought with." };
+}
+
 export async function requestPro(): Promise<void> {
   const { supabase } = await me();
   await supabase.rpc("request_pro_plan");

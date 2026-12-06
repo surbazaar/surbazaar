@@ -34,3 +34,8 @@ export async function sendMessage(_: ActionResult, fd: FormData): Promise<Action
   revalidatePath("/messages");
   return null;
 }
+
+export async function markNotificationsRead(): Promise<void> {
+  const supabase = await createClient();
+  await supabase.rpc("mark_notifications_read");
+}

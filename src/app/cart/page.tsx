@@ -7,6 +7,7 @@ import { removeFromCart } from "@/app/actions/shop";
 import { requireUser } from "@/lib/auth";
 import { LICENCES, type LicenceType } from "@/lib/constants";
 import { pkr, publicUrl } from "@/lib/utils";
+import type { ProducerTerms } from "@/lib/licence-terms";
 
 export const metadata = { title: "Cart" };
 
@@ -30,10 +31,16 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
   const beatIds = items.filter((i) => i.kind === "beat").map((i) => i.item_id);
   const kitIds = items.filter((i) => i.kind === "kit").map((i) => i.item_id);
   const [{ data: beats }, { data: kits }] = await Promise.all([
-    beatIds.length ? supabase.from("beats").select("id, artwork_path, preview_path").in("id", beatIds) : Promise.resolve({ data: [] }),
+    beatIds.length ? supabase.from("beats").select("id, artwork_path, preview_path, producer_id").in("id", beatIds) : Promise.resolve({ data: [] }),
     kitIds.length ? supabase.from("sound_kits").select("id, artwork_path, preview_path").in("id", kitIds) : Promise.resolve({ data: [] }),
   ]);
   const media = new Map([...(beats ?? []), ...(kits ?? [])].map((m: { id: string; artwork_path: string | null; preview_path: string | null }) => [m.id, m]));
+
+  // Each producer's own licence wording, so "Review License" shows exactly what will be on the contract.
+  const beatProducer = new Map((beats ?? []).map((b: { id: string; producer_id?: string }) => [b.id, b.producer_id ?? ""]));
+  const producerIds = [...new Set([...beatProducer.values()].filter(Boolean))];
+  const termsList = await Promise.all(producerIds.map((id) => supabase.rpc("producer_licence_terms", { p_producer: id })));
+  const termsBy = new Map(producerIds.map((id, i) => [id, (termsList[i].data ?? undefined) as ProducerTerms | undefined]));
 
   const groups = new Map<string, Line[]>();
   for (const i of items) groups.set(i.producer_name, [...(groups.get(i.producer_name) ?? []), i]);
@@ -87,7 +94,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                         </div>
                         {!r.available && <div className="mt-1 text-xs text-henna">No longer available — remove it to continue.</div>}
                         <div className="mt-2 flex items-center justify-between">
-                          {r.kind === "beat" && r.licence_type ? <ReviewLicence type={r.licence_type} producer={r.producer_name} title={r.title} /> : <span />}
+                          {r.kind === "beat" && r.licence_type ? <ReviewLicence type={r.licence_type} producer={r.producer_name} title={r.title} terms={termsBy.get(beatProducer.get(r.item_id) ?? "")?.[r.licence_type]} /> : <span />}
                           <form action={removeFromCart}>
                             <input type="hidden" name={r.kind === "kit" ? "kit_id" : "beat_id"} value={r.item_id} />
                             <button aria-label={`Remove ${r.title}`} className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-white/5 hover:text-henna">

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { saveBilling } from "@/app/actions/shop";
 import { Submit } from "@/components/forms";
 import { LICENCES, PROVINCES, USAGE, type LicenceType } from "@/lib/constants";
+import type { LicenceTerms } from "@/lib/licence-terms";
 
 export type Billing = {
   account_type: "individual" | "business"; first_name: string; last_name: string; business_name: string | null; phone: string;
@@ -120,7 +121,7 @@ function L({ children, htmlFor }: { children: React.ReactNode; htmlFor: string }
   return <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold">{children}</label>;
 }
 
-export function ReviewLicence({ type, producer, title }: { type: LicenceType; producer: string; title: string }) {
+export function ReviewLicence({ type, producer, title, terms }: { type: LicenceType; producer: string; title: string; terms?: LicenceTerms }) {
   const [open, setOpen] = useState(false);
   const info = LICENCES[type];
   return (
@@ -130,10 +131,10 @@ export function ReviewLicence({ type, producer, title }: { type: LicenceType; pr
         <Modal title={info.name} onClose={() => setOpen(false)} wide>
           <p className="text-sm text-muted">For <b className="text-sand">{title}</b> by {producer} · Files: {info.files}</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {USAGE[type].map((u) => <div key={u.text} className="rounded-xl border border-white/[0.07] bg-white/[0.03] px-4 py-3 text-sm">{u.text}</div>)}
+            {(terms?.usage ?? USAGE[type]).map((u) => <div key={u.text} className="rounded-xl border border-white/[0.07] bg-white/[0.03] px-4 py-3 text-sm">{u.text}</div>)}
           </div>
           <ul className="mt-5 list-disc space-y-1.5 pl-5 text-sm text-muted">
-            {info.terms.map((t) => <li key={t}>{t.replace("{producer}", producer)}</li>)}
+            {(terms?.terms ?? info.terms).map((t) => <li key={t}>{t.replace("{producer}", producer)}</li>)}
           </ul>
           <Link href="/licences" className="mt-5 inline-block text-sm text-saffron hover:underline">Compare all licences →</Link>
         </Modal>

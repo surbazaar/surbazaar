@@ -13,6 +13,7 @@ import { date, publicUrl } from "@/lib/utils";
 import { SectionTitle } from "@/components/page-header";
 import { Rail } from "@/components/discover";
 import { LicencePicker, type Offer } from "@/components/licence-picker";
+import type { ProducerTerms } from "@/lib/licence-terms";
 import { QueueShare } from "@/components/beat-actions";
 import { Comments, type CommentRow } from "@/components/comments";
 import { TrackPlayButton, type Track } from "@/components/player";
@@ -40,7 +41,7 @@ export default async function BeatPage({ params }: Props) {
   if (!r) notFound();
   const { beat, user, profile } = r;
   const { supabase } = await getSession();
-  const [{ count: likeCount }, myLike, myFollow, { count: followers }, { data: more }, { data: related }, { data: comments }] = await Promise.all([
+  const [{ count: likeCount }, myLike, myFollow, { count: followers }, { data: more }, { data: related }, { data: comments }, { data: licenceTerms }] = await Promise.all([
     supabase.from("likes").select("*", { count: "exact", head: true }).eq("beat_id", beat.id),
     user ? supabase.from("likes").select("beat_id").eq("user_id", user.id).eq("beat_id", beat.id).maybeSingle() : Promise.resolve({ data: null }),
     user ? supabase.from("follows").select("producer_id").eq("follower_id", user.id).eq("producer_id", beat.producer_id).maybeSingle() : Promise.resolve({ data: null }),
@@ -48,6 +49,7 @@ export default async function BeatPage({ params }: Props) {
     supabase.from("beats").select(BEAT_SELECT).eq("producer_id", beat.producer_id).eq("status", "approved").neq("id", beat.id).order("plays", { ascending: false }).limit(10),
     supabase.from("beats").select(BEAT_SELECT).eq("genre", beat.genre).eq("status", "approved").neq("id", beat.id).neq("producer_id", beat.producer_id).order("plays", { ascending: false }).limit(10),
     supabase.rpc("beat_comments", { p_beat: beat.id, p_limit: 200 }),
+    supabase.rpc("producer_licence_terms", { p_producer: beat.producer_id }),
   ]);
   const licences = (beat.beat_licences as { licence_type: LicenceType; price_pkr: number; enabled: boolean }[])
     .filter((l) => l.enabled)
@@ -178,7 +180,7 @@ export default async function BeatPage({ params }: Props) {
           )}
 
           {live && !isOwner && (offers.length > 0 || free) && (
-            <LicencePicker beatId={beat.id} title={beat.title} offers={offers} hasFree={!!free} />
+            <LicencePicker beatId={beat.id} title={beat.title} offers={offers} hasFree={!!free} terms={(licenceTerms ?? undefined) as ProducerTerms | undefined} />
           )}
 
           {live && !isOwner && free && (

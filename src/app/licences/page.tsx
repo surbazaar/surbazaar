@@ -28,6 +28,11 @@ export default function LicencesPage() {
           );
         })}
       </div>
+      <p className="text-sm text-muted">
+        These are the standard terms. Producers can set their own stream, music-video and radio limits for Basic and Premium
+        (within fixed ranges) and their publishing share (up to 50%). Each beat page shows that producer&apos;s exact terms,
+        and your licence PDF freezes the terms you bought — later changes never affect it.
+      </p>
       <p className="text-xs text-muted">
         These are summary terms for the MVP and should be reviewed by a lawyer before public launch.
       </p>

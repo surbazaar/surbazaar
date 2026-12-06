@@ -8,7 +8,7 @@ export const metadata = { title: "Verify a licence" };
 
 export default async function VerifyPage({ searchParams }: { searchParams: Promise<{ code?: string }> }) {
   const { code } = await searchParams;
-  let result: { licence_code: string; licence_type: LicenceType | null; item_kind: string; beat_title: string; producer_name: string; licensee: string; issued_at: string; valid: boolean } | null = null;
+  let result: { licence_code: string; licence_type: LicenceType | null; item_kind: string; beat_title: string; producer_name: string; licensee: string; issued_at: string; valid: boolean; exclusive_sold_at: string | null; credit: string | null } | null = null;
   if (code) {
     const supabase = await createClient();
     const { data } = await supabase.rpc("verify_licence", { p_code: code });
@@ -35,8 +35,14 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
             <dt className="text-muted">Licensee</dt><dd>{result.licensee}</dd>
             <dt className="text-muted">Licence</dt><dd>{result.licence_type ? LICENCES[result.licence_type].name : "Sound kit (royalty-free)"}</dd>
             <dt className="text-muted">Issued</dt><dd>{date(result.issued_at)}</dd>
+            {result.credit && <><dt className="text-muted">Credit</dt><dd>{result.credit}</dd></>}
             <dt className="text-muted">Code</dt><dd className="font-mono">{result.licence_code}</dd>
           </dl>
+          {result.valid && result.exclusive_sold_at && (
+            <p className="mt-4 rounded-lg border border-saffron/30 bg-saffron/[0.06] p-3 text-sm">
+              The exclusive rights to this beat were sold on {date(result.exclusive_sold_at)}. This licence was issued before that and stays valid under its terms.
+            </p>
+          )}
           <Link href="/licences" className="link mt-4 inline-block text-sm">What this licence allows</Link>
         </div>
       )}

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { addLicenceToCart } from "@/app/actions/shop";
 import { LICENCES, USAGE, type LicenceType } from "@/lib/constants";
 import { pkr } from "@/lib/utils";
+import type { ProducerTerms } from "@/lib/licence-terms";
 
 export type Offer = { type: LicenceType; price: number };
 
@@ -18,7 +19,7 @@ const ICON: Record<string, React.ReactNode> = {
   own: <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Zm-3 9 2 2 4-4" />,
 };
 
-export function LicencePicker({ beatId, title, offers, hasFree }: { beatId: string; title: string; offers: Offer[]; hasFree: boolean }) {
+export function LicencePicker({ beatId, title, offers, hasFree, terms }: { beatId: string; title: string; offers: Offer[]; hasFree: boolean; terms?: ProducerTerms }) {
   const preferred = offers.find((o) => o.type === "premium") ?? offers[0];
   const [sel, setSel] = useState<LicenceType | null>(preferred?.type ?? (hasFree ? "free" : null));
   const [termsOpen, setTermsOpen] = useState(true);
@@ -96,14 +97,20 @@ export function LicencePicker({ beatId, title, offers, hasFree }: { beatId: stri
             <div className="mt-4">
               <div className="text-sm font-bold uppercase">{LICENCES[sel].name}{chosen ? ` (${pkr(chosen.price)})` : ""}</div>
               <div className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-                {USAGE[sel].map((u) => (
+                {(terms?.[sel]?.usage ?? USAGE[sel]).map((u) => (
                   <div key={u.text} className="flex items-center gap-3 text-sm text-muted">
                     <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-sand" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{ICON[u.icon]}</svg>
                     {u.text}
                   </div>
                 ))}
               </div>
-              <Link href="/licences" className="mt-4 inline-block text-xs text-muted hover:text-saffron">Read the full licence terms →</Link>
+              {terms?.[sel] && (
+                <ul className="mt-5 list-disc space-y-1 pl-5 text-xs text-muted">
+                  {terms[sel]!.terms.map((t) => <li key={t}>{t}</li>)}
+                </ul>
+              )}
+              <p className="mt-3 text-xs text-muted">You get a signed licence PDF with your name and a verification code as soon as payment is confirmed.</p>
+              <Link href="/licences" className="mt-2 inline-block text-xs text-muted hover:text-saffron">How licences work →</Link>
             </div>
           )}
         </div>
