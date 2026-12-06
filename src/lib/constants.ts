@@ -21,9 +21,20 @@ export const MOODS = [
 ] as const;
 
 export const INSTRUMENTS = [
-  "Tabla", "Dhol", "Sitar", "Rubab", "Harmonium", "Flute (Bansuri)", "Sarangi", "Tumbi", "Piano", "Guitar",
-  "808", "Strings", "Synth", "Vocal chops",
+  // South Asian
+  "Tabla", "Dhol", "Dholak", "Sitar", "Rubab", "Harmonium", "Flute (Bansuri)", "Sarangi", "Tumbi", "Santoor",
+  "Shehnai", "Algoza", "Chimta", "Matka", "Tanpura", "Sarod", "Daf", "Ektara", "Benju",
+  // Melodic & band
+  "Piano", "Rhodes / Keys", "Organ", "Acoustic guitar", "Electric guitar", "Bass guitar", "Violin", "Cello",
+  "Strings", "Flute", "Saxophone", "Trumpet", "Brass", "Oud", "Kalimba", "Bells",
+  // Electronic & production
+  "808", "Synth", "Pads", "Plucks", "Arp", "Drums", "Percussion", "Hi-hats", "Claps",
+  // Voice
+  "Vocal chops", "Male vocals", "Female vocals", "Choir", "Humming",
 ] as const;
+
+/** Highest price a producer may set for each licence (PKR). Also enforced in the database. */
+export const PRICE_CAPS = { basic: 1000, premium: 3000, unlimited: 5000, exclusive: 6000 } as const;
 
 export const KEYS = [
   "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
@@ -52,7 +63,7 @@ export const LICENCES: Record<
   basic: {
     name: "Basic lease",
     files: "MP3",
-    range: [1000, 2000],
+    range: [100, 1000],
     summary: "Release one song with up to 100,000 streams and 1 music video.",
     terms: [
       "Non-exclusive: the producer may keep licensing the beat to others.",
@@ -65,7 +76,7 @@ export const LICENCES: Record<
   premium: {
     name: "Premium lease",
     files: "MP3 + WAV",
-    range: [2500, 5000],
+    range: [100, 3000],
     summary: "Higher caps, monetised music video and live shows.",
     terms: [
       "Non-exclusive: the producer may keep licensing the beat to others.",
@@ -78,7 +89,7 @@ export const LICENCES: Record<
   unlimited: {
     name: "Unlimited lease",
     files: "WAV (+ stems if included)",
-    range: [6000, 12000],
+    range: [100, 5000],
     summary: "No stream or video caps. Still non-exclusive.",
     terms: [
       "Non-exclusive: the producer may keep licensing the beat to others.",
@@ -91,7 +102,7 @@ export const LICENCES: Record<
   exclusive: {
     name: "Exclusive",
     files: "WAV/MP3 (+ stems if included)",
-    range: [15000, 1000000],
+    range: [100, 6000],
     summary: "Full rights. The beat is removed from sale.",
     terms: [
       "Exclusive: the beat is removed from SurBazaar and will not be licensed again.",

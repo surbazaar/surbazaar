@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { uploadResumable } from "@/lib/upload";
 import { BeatFields } from "@/components/beat-fields";
-import { LICENCE_ORDER, MASTER_FILENAMES, type LicenceType } from "@/lib/constants";
+import { LICENCE_ORDER, MASTER_FILENAMES, PRICE_CAPS, type LicenceType } from "@/lib/constants";
 
 // Files each licence needs before it can be offered.
 // Stems are always optional. Exclusive needs at least one master (WAV or MP3).
@@ -54,6 +54,8 @@ export function UploadForm({ userId }: { userId: string }) {
     if (!licences.length) return setError("Offer at least one licence.");
     for (const l of licences) {
       if (l.licence_type !== "free" && l.price_pkr <= 0) return setError(`Set a price for the ${l.licence_type} licence.`);
+      const cap = PRICE_CAPS[l.licence_type as keyof typeof PRICE_CAPS];
+      if (cap && l.price_pkr > cap) return setError(`The ${l.licence_type} licence can be at most PKR ${cap.toLocaleString()}.`);
       if (l.licence_type === "exclusive" && !masters.wav && !masters.mp3) {
         return setError("The exclusive licence needs an untagged WAV or MP3.");
       }
@@ -101,7 +103,7 @@ export function UploadForm({ userId }: { userId: string }) {
         description: String(fd.get("description") ?? "").trim() || null,
         genre: String(fd.get("genre")),
         moods: fd.getAll("moods").map(String),
-        instruments: fd.getAll("instruments").map(String),
+        instruments: [...fd.getAll("instruments").map(String), ...String(fd.get("instruments_other") ?? "").split(",").map((t) => t.trim()).filter(Boolean)].filter((v, i, a) => a.indexOf(v) === i).slice(0, 20),
         tags: String(fd.get("tags") ?? "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 15),
         bpm,
         musical_key: String(fd.get("musical_key") ?? "") || null,

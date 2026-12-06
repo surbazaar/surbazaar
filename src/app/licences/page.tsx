@@ -20,7 +20,7 @@ export default function LicencesPage() {
             <div key={t} className="card p-6">
               <h2 className="h-display text-2xl">{l.name}</h2>
               <p className="mt-1 text-sm text-saffron">
-                {t === "free" ? "Free" : `${pkr(l.range[0])}${t === "exclusive" ? "+" : ` – ${pkr(l.range[1])}`}`} · {l.files}
+                {t === "free" ? "Free" : `Up to ${pkr(l.range[1])}`} · {l.files}
               </p>
               <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted">
                 {l.terms.map((x) => <li key={x}>{x.replace("{producer}", "Producer")}</li>)}

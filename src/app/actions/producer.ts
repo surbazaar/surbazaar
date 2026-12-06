@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/components/forms";
-import { LICENCE_ORDER, type LicenceType } from "@/lib/constants";
+import { LICENCE_ORDER, PRICE_CAPS, type LicenceType } from "@/lib/constants";
 import { errMsg, slugify } from "@/lib/utils";
 
 async function me() {
@@ -114,7 +114,7 @@ export async function updateBeat(_: ActionResult, fd: FormData): Promise<ActionR
       description: str(fd, "description") || null,
       genre: str(fd, "genre"),
       moods: fd.getAll("moods").map(String),
-      instruments: fd.getAll("instruments").map(String),
+      instruments: [...fd.getAll("instruments").map(String), ...String(fd.get("instruments_other") ?? "").split(",").map((t) => t.trim()).filter(Boolean)].filter((v, i, a) => a.indexOf(v) === i).slice(0, 20),
       tags: str(fd, "tags").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 15),
       bpm,
       musical_key: str(fd, "musical_key") || null,
@@ -128,6 +128,8 @@ export async function updateBeat(_: ActionResult, fd: FormData): Promise<ActionR
     const enabled = !!fd.get(`lic_${t}`);
     const price = t === "free" ? 0 : Math.floor(Number(fd.get(`price_${t}`)) || 0);
     if (enabled && t !== "free" && price <= 0) return { error: `Set a price for the ${t} licence.` };
+    const cap = PRICE_CAPS[t as keyof typeof PRICE_CAPS];
+    if (enabled && cap && price > cap) return { error: `The ${t} licence can be at most PKR ${cap.toLocaleString()}.` };
     const { error: le } = enabled
       ? await supabase.from("beat_licences").upsert({ beat_id: id, licence_type: t, price_pkr: price, enabled: true }, { onConflict: "beat_id,licence_type" })
       : await supabase.from("beat_licences").update({ enabled: false }).eq("beat_id", id).eq("licence_type", t);

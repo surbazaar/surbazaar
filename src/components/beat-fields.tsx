@@ -6,7 +6,7 @@ export type BeatDefaults = {
   licences?: { licence_type: LicenceType; price_pkr: number; enabled: boolean }[];
 };
 
-const DEFAULT_PRICES: Record<LicenceType, number> = { free: 0, basic: 1500, premium: 3500, unlimited: 8000, exclusive: 25000 };
+const DEFAULT_PRICES: Record<LicenceType, number> = { free: 0, basic: 800, premium: 2000, unlimited: 4000, exclusive: 6000 };
 
 /** Metadata + licence fields shared by upload and edit forms. */
 export function BeatFields({ d = {} }: { d?: BeatDefaults }) {
@@ -40,7 +40,7 @@ export function BeatFields({ d = {} }: { d?: BeatDefaults }) {
         </div>
       </div>
       <Chips name="moods" label="Moods" options={MOODS} selected={d.moods} />
-      <Chips name="instruments" label="Instruments" options={INSTRUMENTS} selected={d.instruments} />
+      <Chips name="instruments" label="Instruments" options={INSTRUMENTS} selected={d.instruments} other="instruments_other" />
       <div>
         <label className="label" htmlFor="tags">Tags (comma separated)</label>
         <input id="tags" name="tags" defaultValue={d.tags?.join(", ")} placeholder="desi trap, talha anjum type beat, dhol" className="input" />
@@ -73,9 +73,9 @@ export function BeatFields({ d = {} }: { d?: BeatDefaults }) {
                 </label>
                 {t !== "free" ? (
                   <div className="flex items-center gap-2">
-                    <input name={`price_${t}`} type="number" min={100} step={50} defaultValue={l?.price_pkr ?? DEFAULT_PRICES[t]} className="input w-32" />
+                    <input name={`price_${t}`} type="number" min={100} max={info.range[1]} step={50} defaultValue={Math.min(l?.price_pkr ?? DEFAULT_PRICES[t], info.range[1])} className="input w-32" />
                     <span className="text-xs text-muted">
-                      suggested {info.range[0].toLocaleString()}{t === "exclusive" ? "+" : `–${info.range[1].toLocaleString()}`}
+                      max PKR {info.range[1].toLocaleString()}
                     </span>
                   </div>
                 ) : (
@@ -90,18 +90,37 @@ export function BeatFields({ d = {} }: { d?: BeatDefaults }) {
   );
 }
 
-function Chips({ name, label, options, selected = [] }: { name: string; label: string; options: readonly string[]; selected?: string[] }) {
+function Chips({ name, label, options, selected = [], other }: {
+  name: string; label: string; options: readonly string[]; selected?: string[]; other?: string;
+}) {
+  // Values not in the list (typed earlier under "Other") are shown in the Other box.
+  const custom = selected.filter((s) => !options.includes(s));
+  const chip = "cursor-pointer rounded-full border border-line px-3 py-1 text-xs text-muted has-[:checked]:border-saffron has-[:checked]:text-saffron";
   return (
-    <div>
+    <div className="group/chips">
       <span className="label">{label}</span>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <label key={o} className="cursor-pointer rounded-full border border-line px-3 py-1 text-xs text-muted has-[:checked]:border-saffron has-[:checked]:text-saffron">
+          <label key={o} className={chip}>
             <input type="checkbox" name={name} value={o} defaultChecked={selected.includes(o)} className="sr-only" />
             {o}
           </label>
         ))}
+        {other && (
+          <label className={chip}>
+            <input type="checkbox" id={`${other}_toggle`} defaultChecked={custom.length > 0} className="peer sr-only" />
+            + Other
+          </label>
+        )}
       </div>
+      {other && (
+        <input
+          name={other}
+          defaultValue={custom.join(", ")}
+          placeholder="Type other instruments, separated by commas (e.g. Rabab solo, Tumbaknaer)"
+          className="input mt-2 hidden group-has-[#instruments_other_toggle:checked]/chips:block"
+        />
+      )}
     </div>
   );
 }

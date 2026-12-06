@@ -33,6 +33,7 @@ export function errMsg(e: unknown) {
   const m = (e as { message?: string }).message ?? "Something went wrong";
   if (m.includes("duplicate key") && m.includes("slug")) return "That store link is already taken.";
   if (m.includes("cnic")) return "CNIC must look like 42101-1234567-1.";
+  if (m.includes("beat_licences_price_cap")) return "Price is above the limit (Basic PKR 1,000 · Premium 3,000 · Unlimited 5,000 · Exclusive 6,000).";
   return m;
 }
 
