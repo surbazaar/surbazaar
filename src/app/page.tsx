@@ -51,10 +51,7 @@ export default async function Home() {
         <div className="ajrak pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
           <div className="animate-rise">
-            <span className="inline-flex items-center gap-2 rounded-full border border-saffron/30 bg-saffron/10 px-3 py-1 text-xs font-semibold text-saffron">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-saffron" /> Desi beats marketplace · PKR payments
-            </span>
-            <h1 className="h-display mt-6 text-4xl leading-[1.05] sm:text-6xl lg:text-7xl">
+            <h1 className="h-display text-4xl leading-[1.05] sm:text-6xl lg:text-7xl">
               Find the beat <br className="hidden sm:block" />
               for your <span className="text-gradient">next hit.</span>
             </h1>

@@ -41,10 +41,10 @@ async function Header() {
     <header className="sticky top-0 z-30 border-b border-line bg-ink/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
         <Logo />
-        <nav className="hidden items-center gap-4 text-sm text-muted lg:flex">
-          {nav.map(([h, l]) => <Link key={h} href={h} className="hover:text-sand">{l}</Link>)}
+        <nav className="hidden shrink-0 items-center gap-4 text-sm text-muted lg:flex">
+          {nav.map(([h, l]) => <Link key={h} href={h} className="whitespace-nowrap hover:text-sand">{l}</Link>)}
         </nav>
-        <form action="/search" className="mx-auto hidden w-full max-w-md md:block">
+        <form action="/search" className="mx-auto hidden w-full max-w-md min-w-0 md:block">
           <label className="relative block">
             <span className="sr-only">Search</span>
             <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -53,7 +53,7 @@ async function Header() {
         </form>
         <div className="ml-auto flex shrink-0 items-center gap-2 text-sm">
           {producerStatus !== "approved" && (
-            <Link href="/sell" className="hidden text-muted hover:text-sand xl:block">Start selling</Link>
+            <Link href="/sell" className="hidden whitespace-nowrap text-muted hover:text-sand xl:block">Start selling</Link>
           )}
           {user ? (
             <>
@@ -80,7 +80,7 @@ async function Header() {
         </div>
       </div>
       <div className="flex items-center gap-4 overflow-x-auto px-4 pb-2 text-sm text-muted lg:hidden">
-        {nav.map(([h, l]) => <Link key={h} href={h} className="shrink-0">{l}</Link>)}
+        {nav.map(([h, l]) => <Link key={h} href={h} className="shrink-0 whitespace-nowrap">{l}</Link>)}
         <Link href="/search" className="shrink-0 md:hidden">Search</Link>
         {producerStatus !== "approved" && <Link href="/sell" className="shrink-0">Sell</Link>}
       </div>
