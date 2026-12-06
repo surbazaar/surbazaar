@@ -112,7 +112,7 @@ export default async function BeatPage({ params }: Props) {
       </ArtHero>
 
       {live && !isOwner && (
-        <section className="grid gap-6 lg:grid-cols-[1fr_340px]">
+        <section id="licences" className="grid scroll-mt-24 gap-6 lg:grid-cols-[1fr_340px]">
           <div>
             <SectionTitle>Choose a licence</SectionTitle>
             {paid.length ? (
@@ -144,7 +144,7 @@ export default async function BeatPage({ params }: Props) {
           </div>
 
           {free && (
-            <div className="card h-fit p-6 lg:mt-12">
+            <div id="free" className="card h-fit scroll-mt-24 p-6 lg:mt-12">
               <span className="badge border-teal/50 text-teal">Free</span>
               <h3 className="h-display mt-3 text-lg">Free for non-profit use</h3>
               <p className="mt-1 text-xs text-muted">{LICENCES.free.summary} You get the tagged MP3 and a licence PDF.</p>

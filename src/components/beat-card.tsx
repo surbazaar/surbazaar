@@ -17,12 +17,15 @@ export type BeatRow = {
   ai_generated: boolean;
   plays?: number;
   featured_until?: string | null;
-  producer: { stage_name: string; slug: string; founding: boolean } | null;
+  producer: { stage_name: string; slug: string; founding: boolean; verified?: boolean } | null;
+  instruments?: string[];
+  published_at?: string | null;
+  producer_id?: string;
   beat_licences: { licence_type: string; price_pkr: number; enabled: boolean }[];
 };
 
 export const BEAT_SELECT =
-  "id, title, genre, bpm, musical_key, moods, tags, plays, featured_until, preview_path, artwork_path, status, ai_generated, producer:producer_profiles!beats_producer_id_fkey(stage_name, slug, founding), beat_licences(licence_type, price_pkr, enabled)";
+  "id, title, genre, bpm, musical_key, moods, tags, plays, featured_until, preview_path, artwork_path, status, ai_generated, producer:producer_profiles!beats_producer_id_fkey(stage_name, slug, founding, verified), beat_licences(licence_type, price_pkr, enabled)";
 
 export type KitRow = {
   id: string;
@@ -114,6 +117,51 @@ export function BeatCard({ beat, list }: { beat: BeatRow; list?: Track[] }) {
         <Link href={`/p/${beat.producer.slug}`} className="block truncate text-xs text-muted hover:text-sand">{beat.producer.stage_name}</Link>
       )}
       <div className="mt-0.5 text-xs font-semibold text-saffron">{price ? pkr(price) : hasFree ? "Free" : ""}</div>
+    </div>
+  );
+}
+
+/** BeatStars-style grid tile: artwork with hover play, title, producer, price + free download buttons. */
+export function BeatTile({ beat, list }: { beat: BeatRow; list?: Track[] }) {
+  const price = fromPrice(beat);
+  const hasFree = beat.beat_licences.some((l) => l.licence_type === "free" && l.enabled);
+  const track = beatTrack(beat);
+  return (
+    <div className="group min-w-0 rounded-2xl p-2.5 transition duration-200 hover:bg-white/[0.04]">
+      <div className="relative overflow-hidden rounded-xl ring-1 ring-white/[0.06]">
+        <Link href={`/beats/${beat.id}`} aria-label={beat.title}>
+          <Artwork path={beat.artwork_path} title={beat.title} className="transition duration-500 group-hover:scale-[1.04]" />
+        </Link>
+        <div className="pointer-events-none absolute inset-0 bg-black/0 transition group-hover:bg-black/35" />
+        {track && (
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 scale-90 opacity-0 transition group-hover:scale-100 group-hover:opacity-100 max-sm:opacity-100">
+            <TrackPlayButton track={track} list={list} size="lg" />
+          </div>
+        )}
+        {beat.status === "sold_exclusive" && (
+          <span className="absolute top-2 left-2 rounded-full bg-henna px-2 py-0.5 text-[10px] font-bold text-ink">SOLD</span>
+        )}
+      </div>
+      <Link href={`/beats/${beat.id}`} className="mt-3 block truncate text-[15px] font-bold hover:text-saffron">{beat.title}</Link>
+      {beat.producer && (
+        <Link href={`/p/${beat.producer.slug}`} className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted hover:text-sand">
+          <span className="truncate">{beat.producer.stage_name}</span>
+          {beat.producer.verified && (
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 text-saffron" aria-label="Verified" fill="currentColor"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-.9 2.8.9 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7.9-2.8-.9-2.8 2.5-1.7.9-2.9 3 .2z" /><path d="m8.5 12.2 2.3 2.3 4.7-4.7" fill="none" stroke="#0b0b0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          )}
+        </Link>
+      )}
+      <div className="mt-3 flex gap-2">
+        <Link href={`/beats/${beat.id}`} className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-saffron/70 text-sm font-bold text-sand transition hover:bg-saffron hover:text-ink">
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0" /></svg>
+          {price ? pkr(price) : hasFree ? "Free" : "View"}
+        </Link>
+        {hasFree && (
+          <Link href={`/beats/${beat.id}#free`} title="Free download" aria-label="Free download" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/15 text-sand transition hover:border-saffron hover:text-saffron">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
+          </Link>
+        )}
+      </div>
     </div>
   );
 }
