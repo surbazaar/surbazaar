@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { uploadResumable } from "@/lib/upload";
 import { BeatFields } from "@/components/beat-fields";
+import { FileDrop } from "@/components/file-drop";
 import { LICENCE_ORDER, MASTER_FILENAMES, PRICE_CAPS, type LicenceType } from "@/lib/constants";
 
 // Files each licence needs before it can be offered.
@@ -29,6 +30,22 @@ export function UploadForm({ userId }: { userId: string }) {
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Mirrors the licence checkboxes and chosen masters so each file can say what it unlocks or is missing.
+  const [on, setOn] = useState<LicenceType[]>(["free", "basic", "premium", "unlimited"]);
+  const [has, setHas] = useState({ mp3: false, wav: false });
+
+  function sync(form: HTMLFormElement) {
+    const el = (n: string) => form.elements.namedItem(n) as HTMLInputElement | null;
+    setOn(LICENCE_ORDER.filter((t) => el(`lic_${t}`)?.checked));
+    setHas({ mp3: !!el("mp3")?.files?.length, wav: !!el("wav")?.files?.length });
+  }
+  const label = (t: LicenceType) => t.charAt(0).toUpperCase() + t.slice(1);
+  const needFor = (f: "mp3" | "wav") => {
+    if (has[f]) return null;
+    const list = on.filter((t) => NEEDS[t]?.includes(f)).map(label);
+    if (on.includes("exclusive") && !has.mp3 && !has.wav) list.push("Exclusive (MP3 or WAV)");
+    return list.length ? `Needed for ${list.join(", ")}` : null;
+  };
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -163,24 +180,60 @@ export function UploadForm({ userId }: { userId: string }) {
       const box = form.elements.namedItem(`lic_${t}`) as HTMLInputElement | null;
       if (box) box.checked = only === "exclusive" ? t === "exclusive" : t !== "exclusive";
     }
+    sync(form);
   }
 
   return (
-    <form onSubmit={onSubmit} className="card space-y-6 p-6">
+    <form onSubmit={onSubmit} onChange={(e) => sync(e.currentTarget)} className="card space-y-6 p-6">
       <BeatFields />
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted">Quick choice:</span>
         <button type="button" onClick={(e) => preset(e, "exclusive")} className="btn-ghost px-3 py-1 text-xs">Sell exclusive only</button>
         <button type="button" onClick={(e) => preset(e, "leases")} className="btn-ghost px-3 py-1 text-xs">Leases only (no exclusive)</button>
       </div>
-      <div className="space-y-3 border-t border-white/[0.07] pt-5">
-        <span className="label">Files</span>
-        <FileInput name="preview" label="Tagged preview MP3 (public, with your voice tag)" accept=".mp3,audio/mpeg" required />
-        <FileInput name="artwork" label="Artwork (square JPG/PNG, optional)" accept="image/jpeg,image/png,image/webp" />
-        <FileInput name="mp3" label="Untagged MP3 (private — Basic, Premium; or Exclusive)" accept=".mp3,audio/mpeg" />
-        <FileInput name="wav" label="Untagged WAV (private — Premium, Unlimited, Exclusive)" accept=".wav,audio/wav" />
-        <FileInput name="stems" label="Stems as one ZIP (optional — included with Unlimited & Exclusive if you add them)" accept=".zip,application/zip" />
-        <p className="text-xs text-muted">Private files are only delivered to buyers through expiring links. Max 50 MB per file for now.</p>
+      <div className="space-y-5 border-t border-white/[0.07] pt-6">
+        <div>
+          <h3 className="text-lg font-bold">Files</h3>
+          <p className="mt-1 text-sm text-muted">Drag files onto a box or click it. Max 50 MB each.</p>
+        </div>
+
+        <div>
+          <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-widest text-muted uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-teal" /> Public — everyone can see and hear
+          </div>
+          <div className="grid gap-3 md:grid-cols-[1.4fr_1fr]">
+            <FileDrop name="preview" kind="audio" required accept=".mp3,audio/mpeg" exts={["mp3"]}
+              title="Tagged preview" hint="The MP3 people stream on SurBazaar, with your voice tag in it."
+              badges={[{ label: "Streams on your page", tone: "public" }, { label: "Free download", tone: "public" }]} />
+            <FileDrop name="artwork" kind="image" square accept="image/jpeg,image/png,image/webp" exts={["jpg", "jpeg", "png", "webp"]}
+              title="Artwork" hint="Square image, at least 1000×1000. We make one for you if you skip it."
+              badges={[{ label: "Cover", tone: "public" }]} />
+          </div>
+        </div>
+
+        <div>
+          <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-widest text-muted uppercase">
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 1 1 8 0v3" /></svg>
+            Private — only buyers get these, after payment
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            <FileDrop name="mp3" kind="audio" accept=".mp3,audio/mpeg" exts={["mp3"]}
+              title="Untagged MP3" hint="Same beat, no voice tag."
+              need={needFor("mp3")}
+              badges={["Basic", "Premium", "Exclusive"].map((l) => ({ label: l, tone: "private" as const }))} />
+            <FileDrop name="wav" kind="audio" accept=".wav,audio/wav" exts={["wav"]}
+              title="Untagged WAV" hint="Full-quality master, no tag."
+              need={needFor("wav")}
+              badges={["Premium", "Unlimited", "Exclusive"].map((l) => ({ label: l, tone: "private" as const }))} />
+            <FileDrop name="stems" kind="zip" accept=".zip,application/zip" exts={["zip"]}
+              title="Stems" hint="All track-outs in one ZIP."
+              badges={["Unlimited", "Exclusive"].map((l) => ({ label: l, tone: "private" as const }))} />
+          </div>
+          <p className="mt-3 flex items-center gap-2 text-xs text-muted">
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z" /></svg>
+            Private files are never public. Buyers download them through links that expire.
+          </p>
+        </div>
       </div>
       <label className="flex items-start gap-2 text-sm text-muted">
         <input type="checkbox" name="original" className="mt-1 accent-saffron" />
@@ -196,14 +249,5 @@ export function UploadForm({ userId }: { userId: string }) {
       {status && <p className="text-sm text-teal">{status}</p>}
       <button type="submit" disabled={busy} className="btn-primary">{busy ? "Uploading…" : "Publish beat"}</button>
     </form>
-  );
-}
-
-function FileInput({ name, label, accept, required }: { name: string; label: string; accept: string; required?: boolean }) {
-  return (
-    <div>
-      <label className="mb-1 block text-sm" htmlFor={name}>{label}{required && <span className="text-henna"> *</span>}</label>
-      <input id={name} name={name} type="file" accept={accept} required={required} className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-white/[0.04] file:px-4 file:py-2 file:text-sand hover:file:bg-line" />
-    </div>
   );
 }

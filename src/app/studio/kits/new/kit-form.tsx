@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FileDrop } from "@/components/file-drop";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -120,11 +121,19 @@ export function KitUploadForm({ userId }: { userId: string }) {
         <label className="label" htmlFor="description">What&apos;s inside</label>
         <textarea id="description" name="description" rows={4} maxLength={2000} className="input" placeholder="40 dhol one-shots, 15 tabla loops (90–140 BPM), 10 808s…" />
       </div>
-      <div className="space-y-3 border-t border-white/[0.07] pt-5">
-        <FileInput name="zip" label="Kit ZIP (private — delivered to buyers)" accept=".zip,application/zip" required />
-        <FileInput name="preview" label="Demo MP3 (public preview, optional)" accept=".mp3,audio/mpeg" />
-        <FileInput name="artwork" label="Cover art (square JPG/PNG, optional)" accept="image/jpeg,image/png,image/webp" />
-        <p className="text-xs text-muted">Max 50 MB per file on the current plan.</p>
+      <div className="space-y-3 border-t border-white/[0.07] pt-6">
+        <div>
+          <h3 className="text-lg font-bold">Files</h3>
+          <p className="mt-1 text-sm text-muted">Drag files onto a box or click it. Max 50 MB each.</p>
+        </div>
+        <div className="grid gap-3 md:grid-cols-3">
+          <FileDrop name="zip" kind="zip" required accept=".zip,application/zip" exts={["zip"]}
+            title="Kit ZIP" hint="Every sound in one ZIP." badges={[{ label: "Private — buyers only", tone: "private" }]} />
+          <FileDrop name="preview" kind="audio" accept=".mp3,audio/mpeg" exts={["mp3"]}
+            title="Demo MP3" hint="A short demo of the sounds." badges={[{ label: "Public preview", tone: "public" }]} />
+          <FileDrop name="artwork" kind="image" accept="image/jpeg,image/png,image/webp" exts={["jpg", "jpeg", "png", "webp"]}
+            title="Cover art" hint="Square JPG or PNG." badges={[{ label: "Cover", tone: "public" }]} />
+        </div>
       </div>
       <label className="flex items-start gap-2 text-sm text-muted">
         <input type="checkbox" name="original" className="mt-1 accent-saffron" />
@@ -139,14 +148,5 @@ export function KitUploadForm({ userId }: { userId: string }) {
       {status && <p className="text-sm text-teal">{status}</p>}
       <button type="submit" disabled={busy} className="btn-primary">{busy ? "Uploading…" : "Publish kit"}</button>
     </form>
-  );
-}
-
-function FileInput({ name, label, accept, required }: { name: string; label: string; accept: string; required?: boolean }) {
-  return (
-    <div>
-      <label className="mb-1 block text-sm" htmlFor={name}>{label}{required && <span className="text-henna"> *</span>}</label>
-      <input id={name} name={name} type="file" accept={accept} required={required} className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-white/[0.04] file:px-4 file:py-2 file:text-sand hover:file:bg-line" />
-    </div>
   );
 }
