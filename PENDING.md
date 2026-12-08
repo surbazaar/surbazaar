@@ -10,6 +10,10 @@
 - [ ] Have a Pakistani IP lawyer review the licence contract template before public launch
 - [ ] Delete 11 leftover audio files of removed accounts: Supabase → Storage → `previews` (5) and `masters` (6) buckets
 
+- [ ] When surbazaar.pk is live: set Supabase Site URL to https://surbazaar.pk and redirect surbazaar.vercel.app to it
+- [ ] Resend account + DNS records on surbazaar.pk; optional Zoho/Google inbox
+- [ ] Vercel Spend Management limit
+
 ## Features still to build
 - [ ] Seller-side onboarding flow (BeatStars-style, like the buyer flow)
 - [ ] Email delivery of licence PDF + download links on payment (after SMTP)
@@ -19,6 +23,8 @@
 - [ ] Fingerprint gaps: pitch-shifted or remixed copies are not caught yet
 
 ## Done recently
+- Domain surbazaar.pk bought and attached (waiting for .pk DNS to update); Vercel Pro + Supabase Pro active
+- Upload limit 200 MB for masters/stems; leaked-password protection on; auth redirect URLs include surbazaar.pk
 - Auto licensing: producer-set terms, frozen terms per sale, contract PDF with QR, exclusive aftermath + notifications
 - 14-day earnings review hold
 - Seller safety: 3 free uploads, CNIC + selfie review, verified badge, strikes, audio fingerprint duplicate check
