@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { Artwork, BEAT_SELECT, BeatTile, beatTrack, type BeatRow } from "@/components/beat-card";
 import { FollowButton, LikeButton } from "@/components/social";
@@ -106,7 +107,7 @@ export default async function BeatPage({ params }: Props) {
             <div className="flex flex-col items-center gap-1">
               <LikeButton beatId={beat.id} userId={user?.id ?? null} liked={!!myLike.data} count={likeCount ?? 0} />
             </div>
-            <QueueShare track={track} url={`https://surbazaar.vercel.app/beats/${beat.id}`} />
+            <QueueShare track={track} url={`https://${(await headers()).get("host") ?? "surbazaar.pk"}/beats/${beat.id}`} />
           </div>
 
           <div className="mt-5 flex flex-wrap justify-center gap-2">
