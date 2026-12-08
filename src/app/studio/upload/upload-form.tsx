@@ -194,7 +194,7 @@ export function UploadForm({ userId }: { userId: string }) {
       <div className="space-y-5 border-t border-white/[0.07] pt-6">
         <div>
           <h3 className="text-lg font-bold">Files</h3>
-          <p className="mt-1 text-sm text-muted">Drag files onto a box or click it. Max 50 MB each.</p>
+          <p className="mt-1 text-sm text-muted">Drag files onto a box or click it. Preview and artwork up to 20 MB; MP3, WAV and stems up to 200 MB.</p>
         </div>
 
         <div>
@@ -202,10 +202,10 @@ export function UploadForm({ userId }: { userId: string }) {
             <span className="h-1.5 w-1.5 rounded-full bg-teal" /> Public — everyone can see and hear
           </div>
           <div className="grid gap-3 md:grid-cols-[1.4fr_1fr]">
-            <FileDrop name="preview" kind="audio" required accept=".mp3,audio/mpeg" exts={["mp3"]}
+            <FileDrop name="preview" kind="audio" required maxMb={20} accept=".mp3,audio/mpeg" exts={["mp3"]}
               title="Tagged preview" hint="The MP3 people stream on SurBazaar, with your voice tag in it."
               badges={[{ label: "Streams on your page", tone: "public" }, { label: "Free download", tone: "public" }]} />
-            <FileDrop name="artwork" kind="image" square accept="image/jpeg,image/png,image/webp" exts={["jpg", "jpeg", "png", "webp"]}
+            <FileDrop name="artwork" kind="image" square maxMb={20} accept="image/jpeg,image/png,image/webp" exts={["jpg", "jpeg", "png", "webp"]}
               title="Artwork" hint="Square image, at least 1000×1000. We make one for you if you skip it."
               badges={[{ label: "Cover", tone: "public" }]} />
           </div>
@@ -217,15 +217,15 @@ export function UploadForm({ userId }: { userId: string }) {
             Private — only buyers get these, after payment
           </div>
           <div className="grid gap-3 md:grid-cols-3">
-            <FileDrop name="mp3" kind="audio" accept=".mp3,audio/mpeg" exts={["mp3"]}
+            <FileDrop name="mp3" maxMb={200} kind="audio" accept=".mp3,audio/mpeg" exts={["mp3"]}
               title="Untagged MP3" hint="Same beat, no voice tag."
               need={needFor("mp3")}
               badges={["Basic", "Premium", "Exclusive"].map((l) => ({ label: l, tone: "private" as const }))} />
-            <FileDrop name="wav" kind="audio" accept=".wav,audio/wav" exts={["wav"]}
+            <FileDrop name="wav" maxMb={200} kind="audio" accept=".wav,audio/wav" exts={["wav"]}
               title="Untagged WAV" hint="Full-quality master, no tag."
               need={needFor("wav")}
               badges={["Premium", "Unlimited", "Exclusive"].map((l) => ({ label: l, tone: "private" as const }))} />
-            <FileDrop name="stems" kind="zip" accept=".zip,application/zip" exts={["zip"]}
+            <FileDrop name="stems" maxMb={200} kind="zip" accept=".zip,application/zip" exts={["zip"]}
               title="Stems" hint="All track-outs in one ZIP."
               badges={["Unlimited", "Exclusive"].map((l) => ({ label: l, tone: "private" as const }))} />
           </div>

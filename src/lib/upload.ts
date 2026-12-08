@@ -41,7 +41,7 @@ export async function uploadResumable(
         const body = (err as tus.DetailedError).originalResponse?.getBody?.() ?? "";
         let msg = err.message;
         if (/exceeded the maximum allowed size|Payload too large|413/i.test(body + msg)) {
-          msg = "File is too large for the current storage plan (max 50 MB per file).";
+          msg = "File is too large (max 200 MB for masters and stems, 20 MB for previews and artwork).";
         } else if (/mime type|invalid_mime/i.test(body)) {
           msg = "This file type isn't allowed here.";
         } else if (body) {

@@ -124,14 +124,14 @@ export function KitUploadForm({ userId }: { userId: string }) {
       <div className="space-y-3 border-t border-white/[0.07] pt-6">
         <div>
           <h3 className="text-lg font-bold">Files</h3>
-          <p className="mt-1 text-sm text-muted">Drag files onto a box or click it. Max 50 MB each.</p>
+          <p className="mt-1 text-sm text-muted">Drag files onto a box or click it. Kit ZIP up to 200 MB; demo and cover up to 20 MB.</p>
         </div>
         <div className="grid gap-3 md:grid-cols-3">
-          <FileDrop name="zip" kind="zip" required accept=".zip,application/zip" exts={["zip"]}
+          <FileDrop name="zip" maxMb={200} kind="zip" required accept=".zip,application/zip" exts={["zip"]}
             title="Kit ZIP" hint="Every sound in one ZIP." badges={[{ label: "Private — buyers only", tone: "private" }]} />
-          <FileDrop name="preview" kind="audio" accept=".mp3,audio/mpeg" exts={["mp3"]}
+          <FileDrop name="preview" maxMb={20} kind="audio" accept=".mp3,audio/mpeg" exts={["mp3"]}
             title="Demo MP3" hint="A short demo of the sounds." badges={[{ label: "Public preview", tone: "public" }]} />
-          <FileDrop name="artwork" kind="image" accept="image/jpeg,image/png,image/webp" exts={["jpg", "jpeg", "png", "webp"]}
+          <FileDrop name="artwork" maxMb={20} kind="image" accept="image/jpeg,image/png,image/webp" exts={["jpg", "jpeg", "png", "webp"]}
             title="Cover art" hint="Square JPG or PNG." badges={[{ label: "Cover", tone: "public" }]} />
         </div>
       </div>
