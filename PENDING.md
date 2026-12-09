@@ -10,7 +10,7 @@
 - [ ] Have a Pakistani IP lawyer review the licence contract template before public launch
 - [ ] Delete 11 leftover audio files of removed accounts: Supabase → Storage → `previews` (5) and `masters` (6) buckets
 
-- [ ] When surbazaar.pk is live: set Supabase Site URL to https://surbazaar.pk and redirect surbazaar.vercel.app to it
+- [ ] Supabase Auth → URL Configuration: set Site URL to https://surbazaar.pk (site is live on surbazaar.pk via Cloudflare DNS; vercel.app already redirects)
 - [ ] Resend account + DNS records on surbazaar.pk; optional Zoho/Google inbox
 - [ ] Vercel Spend Management limit
 
