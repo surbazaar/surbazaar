@@ -18,6 +18,20 @@ const BADGE: Record<string, string> = {
   bank_transfer: "bg-gradient-to-br from-zinc-400 to-zinc-700",
 };
 const SHORT: Record<string, string> = { jazzcash: "JC", easypaisa: "EP", raast: "R", bank_transfer: "BANK" };
+const LOGO: Record<string, string> = { easypaisa: "/pay/easypaisa.png", raast: "/pay/raast.png" };
+
+function MethodIcon({ id }: { id: string }) {
+  if (LOGO[id]) return <img src={LOGO[id]} alt="" className="h-11 w-11 shrink-0 rounded-lg bg-white object-contain" />;
+  if (id === "bank_transfer")
+    return (
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-white text-ink">
+        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true">
+          <path d="M12 2 2 7v2h20V7L12 2Z" /><path d="M4 10h3v8H4zM10.5 10h3v8h-3zM17 10h3v8h-3z" /><path d="M2 19h20v3H2z" />
+        </svg>
+      </span>
+    );
+  return <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[10px] font-black text-white ${BADGE[id]}`}>{SHORT[id]}</span>;
+}
 
 export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ coupon?: string }> }) {
   const { coupon = "" } = await searchParams;
@@ -67,7 +81,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
                   {(PAYMENT_METHODS.some((m) => configured[m.id]) ? PAYMENT_METHODS.filter((m) => configured[m.id]) : PAYMENT_METHODS).map((m, i) => (
                     <label key={m.id} className="group relative flex cursor-pointer items-center gap-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 transition hover:border-white/25 has-[:checked]:border-saffron has-[:checked]:bg-saffron/[0.07] has-[:checked]:shadow-[0_0_0_1px_rgb(255_139_26/0.5)]">
                       <input type="radio" name="method" value={m.id} defaultChecked={i === 0} required className="peer sr-only" />
-                      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[10px] font-black text-white ${BADGE[m.id]}`}>{SHORT[m.id]}</span>
+                      <MethodIcon id={m.id} />
                       <span className="min-w-0 flex-1">
                         <span className="block font-bold">{m.name}</span>
                         <span className="block text-xs text-muted">{m.hint}</span>
