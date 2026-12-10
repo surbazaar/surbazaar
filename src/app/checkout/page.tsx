@@ -64,7 +64,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
               <>
                 <p className="mt-1 text-sm text-muted">Pay in PKR. After you place the order we show the account details and your order number to use as the reference.</p>
                 <div role="radiogroup" className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {PAYMENT_METHODS.map((m, i) => (
+                  {(PAYMENT_METHODS.some((m) => configured[m.id]) ? PAYMENT_METHODS.filter((m) => configured[m.id]) : PAYMENT_METHODS).map((m, i) => (
                     <label key={m.id} className="group relative flex cursor-pointer items-center gap-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 transition hover:border-white/25 has-[:checked]:border-saffron has-[:checked]:bg-saffron/[0.07] has-[:checked]:shadow-[0_0_0_1px_rgb(255_139_26/0.5)]">
                       <input type="radio" name="method" value={m.id} defaultChecked={i === 0} required className="peer sr-only" />
                       <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[10px] font-black text-white ${BADGE[m.id]}`}>{SHORT[m.id]}</span>

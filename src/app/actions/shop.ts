@@ -159,6 +159,17 @@ export async function submitReference(_: ActionResult, fd: FormData): Promise<Ac
   return { ok: "Thanks! We'll confirm your payment shortly, usually within a few hours." };
 }
 
+export async function submitPayment(orderId: string, reference: string, proof: string | null): Promise<{ ok?: string; error?: string }> {
+  const supabase = await createClient();
+  const ref = reference.trim();
+  if (ref.length < 4) return { error: "Enter the transaction ID (TID) from your payment receipt." };
+  const { error } = await supabase.rpc("submit_payment_reference", { p_order: orderId, p_reference: ref, p_proof: proof });
+  if (error) return { error: errMsg(error) };
+  revalidatePath(`/orders/${orderId}`);
+  revalidatePath("/admin/orders");
+  return { ok: "Thanks! We're checking your payment — usually within a few hours. Your downloads unlock here as soon as it's confirmed." };
+}
+
 export async function cancelOrder(fd: FormData) {
   const supabase = await createClient();
   const orderId = String(fd.get("order_id"));

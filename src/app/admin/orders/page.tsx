@@ -16,10 +16,18 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
     .select("*, order_items(beat_title, producer_name, licence_type, price_pkr)")
     .eq("status", status)
     .gt("total_pkr", 0)
+    .order("payment_submitted_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: status === "pending_payment" })
     .limit(100);
   if (q) query = query.ilike("order_number", `%${q.trim()}%`);
   const { data: orders } = await query;
+  // Short-lived links to payment screenshots (admins can read the private bucket).
+  const proofs = (orders ?? []).filter((o) => o.payment_proof_path).map((o) => o.payment_proof_path as string);
+  const signed = new Map<string, string>();
+  if (proofs.length) {
+    const { data } = await supabase.storage.from("payment-proofs").createSignedUrls(proofs, 60 * 30);
+    data?.forEach((d) => { if (d.path && d.signedUrl) signed.set(d.path, d.signedUrl); });
+  }
 
   return (
     <div className="space-y-4">
@@ -34,7 +42,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
         </form>
       </div>
       {status === "pending_payment" && (
-        <p className="text-sm text-muted">Match the reference/transaction ID with your bank or wallet statement, then mark as paid. Large orders: double-check before confirming.</p>
+        <p className="text-sm text-muted">Open your Easypaisa app → transaction history. Find the same amount and transaction ID, then tap <b className="text-sand">Confirm payment</b>. Orders where the buyer sent a transaction ID are at the top. Never confirm from a screenshot alone.</p>
       )}
       {!orders?.length && <p className="rounded-3xl border border-dashed border-white/10 bg-white/[0.015] p-10 text-center text-muted">No orders.</p>}
       {orders?.map((o) => (
@@ -45,8 +53,12 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
             <span className="font-semibold">{pkr(o.total_pkr)}</span>
             <span className="text-sm text-muted">{o.buyer_name} · {o.buyer_email} · {date(o.created_at)}</span>
           </div>
-          <div className="text-sm">
-            Buyer&apos;s transaction ref: <b className="font-mono">{o.payment_reference || "— not submitted yet —"}</b>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <span>Transaction ID: <b className="font-mono text-base">{o.payment_reference || "— not submitted yet —"}</b></span>
+            {o.payment_submitted_at && <span className="text-xs text-muted">sent {date(o.payment_submitted_at)}</span>}
+            {o.payment_proof_path && signed.get(o.payment_proof_path) && (
+              <a href={signed.get(o.payment_proof_path)} target="_blank" rel="noreferrer" className="btn-ghost px-3 py-1 text-xs">View screenshot</a>
+            )}
           </div>
           <ul className="text-sm text-muted">
             {o.order_items.map((i: { beat_title: string; producer_name: string; licence_type: LicenceType | null; price_pkr: number }, n: number) => (
@@ -61,7 +73,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
               <input name="note" placeholder="Internal note (bank ref, reason…)" className="input max-w-sm" />
               {o.status === "pending_payment" ? (
                 <>
-                  <button name="action" value="paid" className="btn-primary">Mark paid</button>
+                  <button name="action" value="paid" className="btn-primary">Confirm payment</button>
                   <button name="action" value="cancel" className="btn-ghost">Cancel</button>
                 </>
               ) : (

@@ -189,7 +189,7 @@ export const PROVINCES = ["Sindh", "Punjab", "Khyber Pakhtunkhwa", "Balochistan"
 export const PAYMENT_METHODS = [
   { id: "jazzcash", name: "JazzCash", hint: "Send from your JazzCash app or any retailer" },
   { id: "easypaisa", name: "Easypaisa", hint: "Send from your Easypaisa app or any shop" },
-  { id: "raast", name: "Raast", hint: "Instant transfer from any Pakistani bank app" },
+  { id: "raast", name: "Raast", hint: "Free, instant — from JazzCash or any bank app" },
   { id: "bank_transfer", name: "Bank transfer", hint: "IBFT / online banking to our account" },
 ] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number]["id"];

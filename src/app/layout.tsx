@@ -103,7 +103,7 @@ function Footer() {
   const cols: [string, [string, string][]][] = [
     ["Marketplace", [["/beats", "Browse tracks"], ["/kits", "Sound kits"], ["/musicians", "Musicians"], ["/search", "Search"]]],
     ["Producers", [["/sell", "Start selling"], ["/pricing", "Seller plans"], ["/studio", "Studio"]]],
-    ["Licences", [["/licences", "Licence types"], ["/verify", "Verify a licence"], ["/terms", "Terms & content rules"], ["/privacy", "Privacy policy"]]],
+    ["Licences", [["/licences", "Licence types"], ["/verify", "Verify a licence"], ["/terms", "Terms & content rules"], ["/privacy", "Privacy policy"], ["/refunds", "Payments & refunds"]]],
   ];
   return (
     <footer className="relative mt-24 overflow-hidden border-t border-white/[0.06] pb-28">

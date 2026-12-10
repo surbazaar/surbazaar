@@ -1,11 +1,10 @@
-import { Fragment } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ActionForm, Submit } from "@/components/forms";
+import { CopyField, PaymentProofForm } from "@/components/pay-box";
 import { StatusBadge } from "@/components/status";
-import { cancelOrder, submitReference } from "@/app/actions/shop";
+import { cancelOrder } from "@/app/actions/shop";
 import { requireUser } from "@/lib/auth";
-import { LICENCE_FILES, LICENCES, PAYMENT_METHODS, type LicenceType } from "@/lib/constants";
+import { LICENCE_FILES, LICENCES, type LicenceType } from "@/lib/constants";
 import { PageHeader } from "@/components/page-header";
 import { date, pkr } from "@/lib/utils";
 
@@ -32,17 +31,6 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!order) notFound();
   const items = order.order_items as Item[];
   const { data: s } = await supabase.from("site_settings").select("*").single();
-  const method = PAYMENT_METHODS.find((m) => m.id === order.payment_method) ?? PAYMENT_METHODS[3];
-  // Account details per method; the chosen one is shown first.
-  const rows: Record<string, [string, string | null | undefined, boolean?][]> = {
-    jazzcash: [["JazzCash number", s?.jazzcash, true], ["Account title", s?.account_title]],
-    easypaisa: [["Easypaisa number", s?.easypaisa, true], ["Account title", s?.account_title]],
-    raast: [["Raast ID", s?.raast_id, true], ["Account title", s?.account_title]],
-    bank_transfer: [["Bank", s?.bank_name], ["Account title", s?.account_title], ["IBAN", s?.iban, true]],
-  };
-  const chosen = rows[method.id].filter(([, v]) => v);
-  const others = PAYMENT_METHODS.filter((m) => m.id !== method.id && rows[m.id].some(([, v, key]) => key && v));
-
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Order" title={<span className="font-mono">{order.order_number}</span>} small
@@ -58,46 +46,56 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           <p className="relative mt-1 text-sm text-muted">
             {order.status === "paid"
               ? "Your licences and downloads are ready below."
-              : <>Pay <b className="text-sand">{pkr(order.total_pkr)}</b> with {method.name} using the details below. Your downloads unlock as soon as we confirm the payment.</>}
+              : <>Send <b className="text-sand">{pkr(order.total_pkr)}</b> using the details below, then enter your transaction ID. Your downloads unlock as soon as we confirm the payment.</>}
           </p>
         </div>
       )}
 
       {order.status === "pending_payment" && (
-        <div className="card space-y-5 border-saffron/50 p-6 shadow-[0_30px_80px_-40px_rgb(255_139_26/0.6)]">
-          <ol className="grid gap-3 text-sm sm:grid-cols-3">
-            {[`Send ${pkr(order.total_pkr)} via ${method.name}`, "Enter the transaction ID below", "Download once confirmed"].map((t, i) => (
-              <li key={t} className="flex items-center gap-3 rounded-xl bg-white/[0.03] p-3">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-saffron text-xs font-bold text-ink">{i + 1}</span>{t}
-              </li>
-            ))}
-          </ol>
-          <h2 className="h-display text-xl">Pay {pkr(order.total_pkr)} with {method.name}</h2>
-          <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[180px_1fr]">
-            {chosen.map(([k, v, key]) => (<Fragment key={k}><dt className="text-muted">{k}</dt><dd className={key ? "font-mono text-base font-bold" : ""}>{v}</dd></Fragment>))}
-            <dt className="text-muted">Amount</dt><dd className="font-bold">{pkr(order.total_pkr)}</dd>
-            <dt className="text-muted">Reference / note</dt><dd className="font-mono font-bold text-saffron">{order.order_number}</dd>
-          </dl>
-          {!chosen.some(([, , key]) => key) && (
-            <p className="text-sm text-henna">{method.name} details are being set up. We&apos;ll message you, or pay with another method below.</p>
-          )}
-          {others.length > 0 && (
-            <details className="text-sm">
-              <summary className="cursor-pointer text-muted hover:text-sand">Pay another way instead</summary>
-              <dl className="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-[180px_1fr]">
-                {others.flatMap((m) => rows[m.id].filter(([, v, key]) => key && v).map(([k, v]) => (<Fragment key={m.id + k}><dt className="text-muted">{k}</dt><dd className="font-mono">{v}</dd></Fragment>)))}
-              </dl>
-            </details>
-          )}
-          {s?.payment_note && <p className="text-sm text-muted">{s.payment_note}</p>}
-          <ActionForm action={submitReference} className="space-y-2 border-t border-line pt-4">
-            <input type="hidden" name="order_id" value={order.id} />
-            <label className="label" htmlFor="reference">After paying, enter the transaction ID</label>
-            <div className="flex gap-2">
-              <input id="reference" name="reference" defaultValue={order.payment_reference ?? ""} required className="input" placeholder="e.g. TID 0123456789" />
-              <Submit>Submit</Submit>
+        <div className="card space-y-6 border-saffron/50 p-5 shadow-[0_30px_80px_-40px_rgb(255_139_26/0.6)] sm:p-6">
+          <div className="text-center">
+            <p className="text-xs font-semibold tracking-widest text-muted uppercase">Amount to send</p>
+            <p className="h-display mt-1 text-4xl text-saffron">{pkr(order.total_pkr)}</p>
+            <p className="mt-1 text-xs text-muted">Unpaid orders are cancelled automatically after 24 hours.</p>
+          </div>
+
+          {order.payment_reference ? (
+            <div className="rounded-2xl border border-teal/40 bg-teal/[0.07] p-4 text-sm">
+              <p className="font-bold text-teal">Payment details received ✓</p>
+              <p className="mt-1 text-muted">Transaction ID <b className="font-mono text-sand">{order.payment_reference}</b>{order.payment_proof_path && " + screenshot"}. We&apos;re checking it — usually within a few hours. Your downloads unlock right here once it&apos;s confirmed.</p>
             </div>
-          </ActionForm>
+          ) : null}
+
+          <div className="grid gap-5 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-start">
+            {s?.qr_url && (
+              <div className="mx-auto w-full max-w-[220px] text-center">
+                <div className="overflow-hidden rounded-2xl bg-white p-2"><img src={s.qr_url} alt="Easypaisa QR code" className="w-full" /></div>
+                <p className="mt-2 text-xs text-muted">Scan with Easypaisa, JazzCash or any banking app</p>
+              </div>
+            )}
+            <div className="min-w-0 space-y-2">
+              {s?.raast_id && <CopyField label="Raast ID / Easypaisa number" value={s.raast_id} big />}
+              {s?.account_title && <CopyField label="Account title" value={s.account_title} />}
+              {s?.iban && <CopyField label={`IBAN${s.bank_name ? ` · ${s.bank_name}` : ""}`} value={s.iban} />}
+              <CopyField label="Write this in the payment note" value={order.order_number} />
+            </div>
+          </div>
+
+          <details className="rounded-xl bg-white/[0.03] p-4 text-sm">
+            <summary className="cursor-pointer font-semibold">How to pay</summary>
+            <ul className="mt-3 space-y-2 text-muted">
+              <li><b className="text-sand">Easypaisa:</b> Send Money → Easypaisa account → enter the number above.</li>
+              <li><b className="text-sand">JazzCash / any bank app:</b> Send Money → Raast ID (or &ldquo;Easypaisa&rdquo; as the bank) → enter the number above. Raast transfers are free and instant.</li>
+              <li><b className="text-sand">Bank transfer:</b> use the IBAN above.</li>
+              <li>Check the name shows <b className="text-sand">{s?.account_title}</b> before you confirm.</li>
+            </ul>
+          </details>
+          {!s?.raast_id && !s?.iban && <p className="text-sm text-henna">Payment details are being set up. We&apos;ll message you shortly.</p>}
+
+          <div className="border-t border-line pt-5">
+            <h2 className="mb-3 font-bold">{order.payment_reference ? "Need to change something?" : "Paid? Tell us"}</h2>
+            <PaymentProofForm orderId={order.id} userId={user.id} reference={order.payment_reference} />
+          </div>
           <form action={cancelOrder}>
             <input type="hidden" name="order_id" value={order.id} />
             <button className="text-xs text-muted hover:text-henna">Cancel this order</button>
