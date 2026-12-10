@@ -95,7 +95,12 @@ export async function updateBeat(_: ActionResult, fd: FormData): Promise<ActionR
   const id = str(fd, "beat_id");
   const bpmRaw = String(fd.get("bpm") ?? "").trim();
   const bpm = bpmRaw === "" ? null : Math.round(Number(bpmRaw));
-  const { data: files } = await supabase.from("beats").select("has_mp3, has_wav, has_stems").eq("id", id).single();
+  const { data: files } = await supabase.from("beats").select("has_mp3, has_wav, has_stems, exclusive_free_confirmed_at").eq("id", id).single();
+  const aiUse = str(fd, "ai_use");
+  if (aiUse === "yes" && !str(fd, "ai_tool")) return { error: "Name the AI tool you used." };
+  if (fd.get("lic_exclusive") && !files?.exclusive_free_confirmed_at && !fd.get("exclusive_free")) {
+    return { error: "Confirm you haven't sold an exclusive licence for this beat anywhere else." };
+  }
   const needs: Record<string, ("has_mp3" | "has_wav")[]> = {
     basic: ["has_mp3"], premium: ["has_mp3", "has_wav"], unlimited: ["has_wav"],
   };
@@ -118,8 +123,10 @@ export async function updateBeat(_: ActionResult, fd: FormData): Promise<ActionR
       tags: str(fd, "tags").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 15),
       bpm,
       musical_key: str(fd, "musical_key") || null,
-      ai_generated: !!fd.get("ai_generated"),
-      ai_tool: str(fd, "ai_tool") || null,
+      ai_generated: aiUse === "yes",
+      ai_tool: aiUse === "yes" ? str(fd, "ai_tool") : null,
+      ...(fd.get("lic_exclusive") && !files?.exclusive_free_confirmed_at && fd.get("exclusive_free")
+        ? { exclusive_free_confirmed_at: new Date().toISOString() } : {}),
     })
     .eq("id", id);
   if (error) return { error: errMsg(error) };

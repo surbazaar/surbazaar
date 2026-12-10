@@ -3,7 +3,7 @@ import { GENRES, INSTRUMENTS, KEYS, LICENCE_ORDER, LICENCES, MOODS, type Licence
 
 export type BeatDefaults = {
   title?: string; description?: string | null; genre?: string; moods?: string[]; instruments?: string[];
-  tags?: string[]; bpm?: number | null; musical_key?: string | null; ai_generated?: boolean; ai_tool?: string | null;
+  tags?: string[]; bpm?: number | null; musical_key?: string | null; ai_generated?: boolean; ai_tool?: string | null; exclusive_free_confirmed_at?: string | null;
   licences?: { licence_type: LicenceType; price_pkr: number; enabled: boolean }[];
 };
 
@@ -48,13 +48,22 @@ export function BeatFields({ d = {} }: { d?: BeatDefaults }) {
         <label className="label" htmlFor="description">Description</label>
         <textarea id="description" name="description" rows={4} maxLength={2000} defaultValue={d.description ?? ""} className="input" placeholder="The vibe, what it fits (drill, qawwali flip, reels…), BPM notes, credits. Shown on the beat page." />
       </div>
-      <div className="flex flex-wrap items-center gap-4 rounded-lg border border-line p-3 text-sm">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" name="ai_generated" defaultChecked={d.ai_generated} className="accent-saffron" />
-          Made fully or partly with AI tools
-        </label>
-        <input name="ai_tool" defaultValue={d.ai_tool ?? ""} placeholder="Which tool? (must allow commercial use)" className="input max-w-xs" />
-      </div>
+      <fieldset className="space-y-3 rounded-xl border border-line p-4 text-sm">
+        <legend className="px-1 font-semibold text-sand">Did you use AI to make this beat?</legend>
+        <div className="flex flex-wrap gap-2">
+          {[["no", "No, I made it myself"], ["yes", "Yes, fully or partly"]].map(([v, label]) => (
+            <label key={v} className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 px-3 py-2 has-[:checked]:border-saffron has-[:checked]:bg-saffron/[0.07]">
+              <input type="radio" name="ai_use" value={v} required
+                defaultChecked={d.title !== undefined ? (v === "yes") === !!d.ai_generated : undefined} className="accent-saffron" />
+              {label}
+            </label>
+          ))}
+        </div>
+        <div className="ai-tool hidden">
+          <input name="ai_tool" defaultValue={d.ai_tool ?? ""} placeholder="Which tool? e.g. Suno, Udio" className="input max-w-sm" />
+          <p className="mt-1 text-xs text-muted">Only list it if that tool&apos;s plan lets you sell the music commercially. Buyers see an &ldquo;AI-assisted&rdquo; label.</p>
+        </div>
+      </fieldset>
 
       <div>
         <span className="label">Licences & prices (PKR)</span>
@@ -79,6 +88,10 @@ export function BeatFields({ d = {} }: { d?: BeatDefaults }) {
             );
           })}
         </div>
+        <label className="excl-decl mt-3 hidden items-start gap-2 rounded-xl border border-saffron/40 bg-saffron/[0.06] p-3 text-sm">
+          <input type="checkbox" name="exclusive_free" defaultChecked={!!d.exclusive_free_confirmed_at} className="mt-1 accent-saffron" />
+          <span>I have <b className="text-sand">not sold an exclusive licence for this beat anywhere else</b> (BeatStars, YouTube, Instagram, directly to an artist). If it sells exclusively here, I&apos;ll take it down everywhere else.</span>
+        </label>
       </div>
     </>
   );

@@ -50,7 +50,14 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
                 ? <Link href={`/beats/${b.fp_match_beat}`} className="badge border-henna/60 text-henna">audio {Math.round((b.fp_score ?? 0) * 100)}% like another beat ↗</Link>
                 : <span className="badge border-teal/50 text-teal">audio check ✓</span>
               : <span className="badge">audio not checked yet</span>}
-            {b.ai_generated && <span className="badge border-teal/50 text-teal">AI: {b.ai_tool || "unspecified"}</span>}
+            {b.ai_generated
+              ? <span className="badge border-teal/50 text-teal">AI: {b.ai_tool || "unspecified"}</span>
+              : <span className="badge border-white/15 text-muted">Declared: no AI</span>}
+            {b.beat_licences?.some((l: { licence_type: string; enabled: boolean }) => l.licence_type === "exclusive" && l.enabled) && (
+              b.exclusive_free_confirmed_at
+                ? <span className="badge border-white/15 text-muted" title={`Confirmed ${new Date(b.exclusive_free_confirmed_at).toLocaleString("en-PK")}`}>Exclusive: not sold elsewhere ✓</span>
+                : <span className="badge border-saffron/50 text-saffron">Exclusive: not confirmed (old upload)</span>
+            )}
           </div>
           {publicUrl(b.preview_path) && <audio controls preload="none" src={publicUrl(b.preview_path)!} className="w-full" />}
           <div className="flex flex-wrap gap-3 text-sm">

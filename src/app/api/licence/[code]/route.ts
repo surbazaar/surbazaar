@@ -155,6 +155,17 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   heading(`${base}. Ownership and warranties`);
   clause(`${base}.1`, `The Producer confirms the ${isKit ? "sounds are" : "beat is"} their original work and that any samples used are cleared or royalty-free.`);
   clause(`${base}.2`, `The Producer keeps the copyright in the ${isKit ? "sounds" : "beat"}. The Licensee owns the new vocals, lyrics and performance they add.`);
+  const decl = (item.terms as { declarations?: { ai_generated?: boolean; ai_tool?: string | null; exclusive_free_confirmed_at?: string | null } } | null)?.declarations;
+  let w = 3;
+  if (decl) {
+    clause(`${base}.${w++}`, decl.ai_generated
+      ? `The Producer declared that the beat was made fully or partly with AI (${decl.ai_tool || "tool not named"}) and that the tool's terms allow commercial use.`
+      : "The Producer declared that the beat was not made with AI music generation tools.");
+    if (type === "exclusive" && decl.exclusive_free_confirmed_at) {
+      clause(`${base}.${w++}`, "The Producer declared that no exclusive licence for the beat had been granted anywhere else, and will remove it from sale on other platforms.");
+    }
+  }
+  clause(`${base}.${w}`, "If any of these declarations is untrue, the Licensee is entitled to a full refund, and the Producer is responsible for any claims that result.");
   heading(`${base + 1}. Restrictions`);
   clause(`${base + 1}.1`, "This licence is personal to the Licensee and may not be resold, sublicensed or transferred.");
   clause(`${base + 1}.2`, `The Licensee may not register the ${isKit ? "raw sounds" : "beat itself (without new vocals or performance)"} with Content ID or any fingerprinting service.`);

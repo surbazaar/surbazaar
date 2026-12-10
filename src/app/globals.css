@@ -120,3 +120,7 @@ select.input {
 select.input option { background: #141414; }
 
 ::selection { background: rgb(255 139 26 / 0.35); }
+
+/* Beat upload/edit: show extra fields only when they apply. */
+form:has(input[name="lic_exclusive"]:checked) .excl-decl { display: flex; }
+form:has(input[name="ai_use"][value="yes"]:checked) .ai-tool { display: block; }

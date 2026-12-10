@@ -64,6 +64,11 @@ export function UploadForm({ userId }: { userId: string }) {
     if (masters.wav && ext(masters.wav) !== "wav") return setError("WAV must be a .wav file.");
     if (masters.stems && ext(masters.stems) !== "zip") return setError("Stems must be a single .zip file.");
     if (!fd.get("original")) return setError("Please confirm this beat is your original work.");
+    const aiUse = String(fd.get("ai_use") ?? "");
+    if (!aiUse) return setError("Tell buyers whether you used AI to make this beat.");
+    const aiTool = String(fd.get("ai_tool") ?? "").trim();
+    if (aiUse === "yes" && !aiTool) return setError("Name the AI tool you used.");
+    if (fd.get("lic_exclusive") && !fd.get("exclusive_free")) return setError("Confirm you haven't sold an exclusive licence for this beat anywhere else.");
 
     const licences = LICENCE_ORDER.filter((t) => fd.get(`lic_${t}`)).map((t) => ({
       licence_type: t,
@@ -136,8 +141,10 @@ export function UploadForm({ userId }: { userId: string }) {
         tags: String(fd.get("tags") ?? "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 15),
         bpm,
         musical_key: String(fd.get("musical_key") ?? "") || null,
-        ai_generated: !!fd.get("ai_generated"),
-        ai_tool: String(fd.get("ai_tool") ?? "").trim() || null,
+        ai_generated: aiUse === "yes",
+        ai_tool: aiUse === "yes" ? aiTool : null,
+        original_confirmed_at: new Date().toISOString(),
+        exclusive_free_confirmed_at: fd.get("lic_exclusive") ? new Date().toISOString() : null,
         preview_path: `${base}/preview.mp3`,
         artwork_path: artworkPath,
         has_mp3: !!masters.mp3,
