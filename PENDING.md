@@ -3,7 +3,10 @@
 ## Waiting on you (setup outside the code)
 - [ ] Supabase "Magic Link" email template must contain `{{ .Token }}` (6-digit code login)
 - [ ] Custom SMTP (Resend) in Supabase — needed for reliable emails and licence emails
-- [ ] Payment details in Admin → Settings (JazzCash, Easypaisa, Raast, bank IBAN)
+- [x] Payment details filled (Easypaisa 03152752975, IBAN, QR) — payment page live
+- [ ] Register Raast ID in the Easypaisa app (My Account → Raast ID → link 03152752975)
+- [ ] Do one real Rs 10 test payment end to end, confirm it from Admin → Orders
+- [ ] Decide public support contact (WhatsApp number or email) and add it to /refunds
 - [ ] Cloudflare Turnstile: send the site key; put the secret key in Supabase (both at the same time)
 - [ ] Phone OTP needs an SMS provider (Twilio / local provider) if we want phone login
 - [ ] Google sign-in branding: pick Google Identity Services (free) or a custom domain
