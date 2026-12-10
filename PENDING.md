@@ -27,6 +27,8 @@
 - [ ] Outside-catalogue check (BeatStars/YouTube): needs a paid audio-recognition API
 - [ ] 7 older beats offer Exclusive without the "not sold elsewhere" confirmation (admin shows a badge; producer is asked on next edit)
 - [ ] Licence upgrade (Basic → Premium etc., pay the difference)
+- [ ] Admin → Beats: press "Check buyer files" a few times so all existing uploads get checked
+- [ ] Voice tag left in "untagged" files can't be detected automatically — relies on buyer reports
 
 ## Done recently
 - Domain surbazaar.pk bought and attached (waiting for .pk DNS to update); Vercel Pro + Supabase Pro active
