@@ -24,6 +24,9 @@
 - [ ] Payment gateways (JazzCash / Easypaisa / card) — currently manual confirmation
 - [ ] Exclusive "Make an offer" / negotiation
 - [ ] Fingerprint gaps: pitch-shifted or remixed copies are not caught yet
+- [ ] Outside-catalogue check (BeatStars/YouTube): needs a paid audio-recognition API
+- [ ] 7 older beats offer Exclusive without the "not sold elsewhere" confirmation (admin shows a badge; producer is asked on next edit)
+- [ ] Licence upgrade (Basic → Premium etc., pay the difference)
 
 ## Done recently
 - Domain surbazaar.pk bought and attached (waiting for .pk DNS to update); Vercel Pro + Supabase Pro active
