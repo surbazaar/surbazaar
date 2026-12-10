@@ -5,7 +5,6 @@ import { ActionForm, Submit } from "@/components/forms";
 import { TrackPlayButton } from "@/components/player";
 import { FollowButton } from "@/components/social";
 import { addKitToCart } from "@/app/actions/shop";
-import { messageUser } from "@/app/actions/social";
 import { getSession } from "@/lib/auth";
 import { date, pkr, publicUrl } from "@/lib/utils";
 import { ArtHero, Eyebrow } from "@/components/page-header";
@@ -49,12 +48,6 @@ export default async function KitPage({ params }: { params: Promise<{ id: string
           <p className="text-lg text-muted">by <Link href={`/p/${kit.producer.slug}`} className="link">{kit.producer.stage_name}</Link>{kit.producer.city && ` · ${kit.producer.city}`}</p>
           <div className="flex flex-wrap items-center gap-2">
             <FollowButton producerId={kit.producer_id} userId={user?.id ?? null} following={!!mine.data} followers={followers ?? 0} />
-            {user && !isOwner && (
-              <form action={messageUser}>
-                <input type="hidden" name="user_id" value={kit.producer_id} />
-                <button className="btn-ghost">Message</button>
-              </form>
-            )}
             <span className="text-xs text-muted">{kit.plays} plays · added {date(kit.published_at ?? kit.created_at)}</span>
           </div>
           {kit.description && <p className="max-w-2xl whitespace-pre-line text-sm text-muted">{kit.description}</p>}

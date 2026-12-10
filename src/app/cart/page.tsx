@@ -52,7 +52,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
       {!items.length ? (
         <EmptyState title="Your cart is empty" href="/feed" cta="Find beats">Pick a beat you love, choose a licence and it lands here.</EmptyState>
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
           <div className="space-y-5">
             <BillingSection key={openBilling ? "open" : "closed"} billing={billing as Billing | null} email={profile.email ?? user.email ?? ""} autoOpen={!!openBilling} />
 

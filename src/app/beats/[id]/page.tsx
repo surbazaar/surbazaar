@@ -89,7 +89,7 @@ export default async function BeatPage({ params }: Props) {
         </div>
       )}
 
-      <div className="relative grid items-start gap-6 lg:grid-cols-[320px_1fr]">
+      <div className="relative grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         {/* ---------- Left: track card ---------- */}
         <aside className="card p-6 lg:sticky lg:top-24">
           <div className="relative mx-auto max-w-[260px]">

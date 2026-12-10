@@ -18,19 +18,16 @@ export const metadata: Metadata = {
 async function Header() {
   const { user, profile, supabase } = await getSession();
   let cartCount = 0;
-  let unread = 0;
   let alerts = 0;
   let producerStatus: string | null = null;
   if (user) {
-    const [{ count: beats }, { count: kits }, { data: producer }, { data: u }, { data: a }] = await Promise.all([
+    const [{ count: beats }, { count: kits }, { data: producer }, { data: a }] = await Promise.all([
       supabase.from("cart_items").select("*", { count: "exact", head: true }),
       supabase.from("cart_kits").select("*", { count: "exact", head: true }),
       supabase.from("producer_profiles").select("status").eq("user_id", user.id).maybeSingle(),
-      supabase.rpc("unread_count"),
       supabase.rpc("unread_notifications"),
     ]);
     cartCount = (beats ?? 0) + (kits ?? 0);
-    unread = (u as number | null) ?? 0;
     alerts = (a as number | null) ?? 0;
     producerStatus = producer?.status ?? null;
   }
@@ -62,9 +59,6 @@ async function Header() {
             <>
               <IconLink href="/notifications" label="Notifications" badge={alerts}>
                 <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16ZM10 20.5a2 2 0 0 0 4 0" />
-              </IconLink>
-              <IconLink href="/messages" label="Messages" badge={unread}>
-                <path d="M4 5h16v11H8l-4 4z" />
               </IconLink>
               <IconLink href="/cart" label="Cart" badge={cartCount}>
                 <path d="M3 4h2l2.4 11h11L21 7H6.2" /><circle cx="9" cy="19.5" r="1.3" /><circle cx="17" cy="19.5" r="1.3" />

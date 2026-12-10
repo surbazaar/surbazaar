@@ -28,11 +28,6 @@ export default async function ProfilePage() {
           <label className="label" htmlFor="bio">Bio</label>
           <textarea id="bio" name="bio" rows={4} maxLength={1000} defaultValue={producer.bio ?? ""} className="input" />
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Field name="instagram" label="Instagram" value={producer.instagram} placeholder="@yourname" />
-          <Field name="youtube" label="YouTube link" value={producer.youtube} placeholder="https://youtube.com/@…" />
-          <Field name="soundcloud" label="SoundCloud link" value={producer.soundcloud} placeholder="https://soundcloud.com/…" />
-        </div>
         <Submit>Save profile</Submit>
       </ActionForm>
     </div>

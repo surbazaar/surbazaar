@@ -49,7 +49,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       </ol>
       <h1 className="h-display text-3xl sm:text-4xl">Checkout</h1>
 
-      <ActionForm action={placeOrder} className="grid items-start gap-6 lg:grid-cols-[1fr_420px]">
+      <ActionForm action={placeOrder} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
         <input type="hidden" name="coupon" value={quote.coupon === "applied" ? coupon : ""} />
         <div className="space-y-6">
           {/* Payment method */}

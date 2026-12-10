@@ -209,21 +209,13 @@ export async function removeKit(fd: FormData) {
 // ---------- Profile & plan ----------
 export async function updateSocials(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const { supabase, user } = await me();
-  const url = (k: string) => {
-    const v = str(fd, k);
-    return v || null;
-  };
-  for (const k of ["youtube", "soundcloud"]) {
-    const v = str(fd, k);
-    if (v && !/^https?:\/\//i.test(v)) return { error: `${k === "youtube" ? "YouTube" : "SoundCloud"} link must start with https://` };
-  }
   const { error } = await supabase.from("producer_profiles").update({
     stage_name: str(fd, "stage_name"),
     city: str(fd, "city") || null,
     bio: str(fd, "bio") || null,
-    instagram: url("instagram"),
-    youtube: url("youtube"),
-    soundcloud: url("soundcloud"),
+    instagram: null,
+    youtube: null,
+    soundcloud: null,
   }).eq("user_id", user.id);
   if (error) return { error: errMsg(error) };
   revalidatePath("/studio/profile");

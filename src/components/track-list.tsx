@@ -25,7 +25,7 @@ export function TrackList({ beats, likedIds = [], userId = null, numbered = true
         const art = publicUrl(b.artwork_path);
         const featured = b.featured_until && new Date(b.featured_until) > new Date();
         return (
-          <div key={b.id} className={`group flex items-center gap-3 px-3 py-2.5 transition hover:bg-panel-2 ${active ? "bg-panel-2" : ""}`}>
+          <div key={b.id} className={`group flex min-w-0 items-center gap-2 px-2.5 sm:gap-3 sm:px-3 py-2.5 transition hover:bg-panel-2 ${active ? "bg-panel-2" : ""}`}>
             {numbered && <span className={`hidden w-6 text-right text-sm tabular-nums sm:block ${active ? "text-saffron" : "text-muted"}`}>{i + 1}</span>}
             <button
               type="button"
@@ -51,11 +51,11 @@ export function TrackList({ beats, likedIds = [], userId = null, numbered = true
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <Link href={`/beats/${b.id}`} className={`truncate font-semibold hover:text-saffron ${active ? "text-saffron" : ""}`}>{b.title}</Link>
+                <Link href={`/beats/${b.id}`} className={`min-w-0 truncate font-semibold hover:text-saffron ${active ? "text-saffron" : ""}`}>{b.title}</Link>
                 {featured && <span className="rounded-full bg-saffron/15 px-1.5 text-[10px] font-bold text-saffron">FEATURED</span>}
                 {b.status === "sold_exclusive" && <span className="rounded-full bg-henna/20 px-1.5 text-[10px] font-bold text-henna">SOLD</span>}
               </div>
-              {b.producer && <Link href={`/p/${b.producer.slug}`} className="truncate text-xs text-muted hover:text-sand">{b.producer.stage_name}</Link>}
+              {b.producer && <Link href={`/p/${b.producer.slug}`} className="block truncate text-xs text-muted hover:text-sand">{b.producer.stage_name}</Link>}
             </div>
 
             <div className="hidden w-20 text-xs text-muted lg:block">{b.bpm != null ? `${b.bpm} BPM` : ""}</div>
