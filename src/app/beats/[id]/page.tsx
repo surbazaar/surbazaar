@@ -8,7 +8,7 @@ import { ActionForm, Submit } from "@/components/forms";
 import { Waveform } from "@/components/waveform";
 import { claimFree, reportBeat } from "@/app/actions/shop";
 import { getSession } from "@/lib/auth";
-import { LICENCE_ORDER, LICENCES, REPORT_REASONS, genreLabel, type LicenceType } from "@/lib/constants";
+import { LICENCE_FILES, LICENCE_ORDER, LICENCES, REPORT_REASONS, genreLabel, type LicenceType } from "@/lib/constants";
 import { date, publicUrl } from "@/lib/utils";
 import { SectionTitle } from "@/components/page-header";
 import { Rail } from "@/components/discover";
@@ -49,14 +49,18 @@ export default async function BeatPage({ params }: Props) {
     supabase.from("beats").select(BEAT_SELECT).eq("genre", beat.genre).eq("status", "approved").neq("id", beat.id).neq("producer_id", beat.producer_id).order("plays", { ascending: false }).limit(10),
     supabase.rpc("producer_licence_terms", { p_producer: beat.producer_id }),
   ]);
+  // A licence is paused while a file it delivers failed the automatic check.
+  const problems = (beat.file_problems ?? []) as string[];
+  const paused = (t: LicenceType) => (LICENCE_FILES[t] as string[]).some((f) => problems.includes(f));
   const licences = (beat.beat_licences as { licence_type: LicenceType; price_pkr: number; enabled: boolean }[])
-    .filter((l) => l.enabled)
+    .filter((l) => l.enabled && !paused(l.licence_type))
     .sort((a, b) => LICENCE_ORDER.indexOf(a.licence_type) - LICENCE_ORDER.indexOf(b.licence_type));
   const offers: Offer[] = licences.filter((l) => l.licence_type !== "free").map((l) => ({ type: l.licence_type, price: l.price_pkr }));
   const free = licences.find((l) => l.licence_type === "free");
   const src = publicUrl(beat.preview_path);
   const track: Track | null = src ? { id: beat.id, title: beat.title, producer: beat.producer.stage_name, src, artwork: publicUrl(beat.artwork_path), kind: "beat" } : null;
   const isOwner = user?.id === beat.producer_id;
+  const pausedForOwner = isOwner ? (beat.beat_licences as { licence_type: LicenceType; enabled: boolean }[]).filter((l) => l.enabled && paused(l.licence_type)) : [];
   const live = beat.status === "approved";
   const moreRows = (more ?? []) as unknown as BeatRow[];
   const relatedRows = (related ?? []) as unknown as BeatRow[];
@@ -175,6 +179,14 @@ export default async function BeatPage({ params }: Props) {
                 </p>
               )}
             </section>
+          )}
+
+          {pausedForOwner.length > 0 && (
+            <div className="card border-henna/50 p-4 text-sm">
+              <b className="text-henna">Paused: {pausedForOwner.map((l) => LICENCES[l.licence_type].name).join(", ")}.</b>{" "}
+              A file in {pausedForOwner.length > 1 ? "these licences" : "this licence"} failed our check, so buyers can&apos;t see it.{" "}
+              <Link href={`/studio/beats/${beat.id}`} className="link">Fix the file →</Link>
+            </div>
           )}
 
           {live && !isOwner && (offers.length > 0 || free) && (

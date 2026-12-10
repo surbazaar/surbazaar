@@ -51,7 +51,7 @@ export async function payoutAction(_: ActionResult, fd: FormData) {
 export async function reportAction(_: ActionResult, fd: FormData) {
   const status = str(fd, "status");
   const supabase = await createClient();
-  if (fd.get("takedown")) {
+  if (fd.get("takedown") && str(fd, "beat_id")) {
     const { error } = await supabase.rpc("admin_review_beat", { p_beat: str(fd, "beat_id"), p_approve: false, p_note: "Removed after a report: " + (note(fd) ?? "") });
     if (error) return { error: errMsg(error) };
   }
@@ -128,4 +128,16 @@ export async function runFingerprintSweep(): Promise<ActionResult> {
   const done = await sweep(supabase, 5);
   revalidatePath("/admin/beats");
   return { ok: done ? `Checked ${done} upload(s).` : "Nothing waiting to be checked." };
+}
+
+export async function runFileSweep(): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  const { data: me } = await supabase.from("profiles").select("role").eq("id", auth.user?.id ?? "").maybeSingle();
+  if (me?.role !== "admin") return { error: "Admins only" };
+  const { fileSweep } = await import("@/lib/file-check");
+  const done = await fileSweep(supabase, 4);
+  revalidatePath("/admin/beats");
+  revalidatePath("/admin/kits");
+  return { ok: done ? `Checked files of ${done} upload(s). Press again for more.` : "All files have been checked." };
 }

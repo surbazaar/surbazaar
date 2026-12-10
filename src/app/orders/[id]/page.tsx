@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyField, PaymentProofForm } from "@/components/pay-box";
 import { StatusBadge } from "@/components/status";
-import { cancelOrder } from "@/app/actions/shop";
+import { cancelOrder, reportFileProblem } from "@/app/actions/shop";
+import { ActionForm, Submit } from "@/components/forms";
 import { requireUser } from "@/lib/auth";
-import { LICENCE_FILES, LICENCES, type LicenceType } from "@/lib/constants";
+import { FILE_PROBLEMS, LICENCE_FILES, LICENCES, type LicenceType } from "@/lib/constants";
 import { PageHeader } from "@/components/page-header";
 import { date, pkr } from "@/lib/utils";
 
@@ -138,6 +139,20 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
                     </a>
                   ))}
                 </div>
+              )}
+              {order.status === "paid" && i.licence_type !== "free" && (
+                <details className="mt-3 text-sm">
+                  <summary className="cursor-pointer text-xs text-muted hover:text-sand">Problem with these files?</summary>
+                  <ActionForm action={reportFileProblem} className="mt-3 space-y-2">
+                    <input type="hidden" name="item_id" value={i.id} />
+                    <select name="problem" required defaultValue="" className="input">
+                      <option value="" disabled>What&apos;s wrong?</option>
+                      {FILE_PROBLEMS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+                    </select>
+                    <textarea name="details" rows={2} maxLength={1500} className="input" placeholder="Anything that helps us check (which file, what you hear)" />
+                    <Submit>Send to SurBazaar</Submit>
+                  </ActionForm>
+                </details>
               )}
             </div>
           );

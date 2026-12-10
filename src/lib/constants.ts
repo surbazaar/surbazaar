@@ -133,6 +133,15 @@ export const REPORT_REASONS = [
   { value: "other", label: "Other" },
 ] as const;
 
+export const FILE_PROBLEMS = [
+  { value: "wrong_beat", label: "It's a different beat from the preview" },
+  { value: "voice_tag", label: "The untagged file still has a voice tag" },
+  { value: "wont_open", label: "A file won't open or download" },
+  { value: "missing", label: "Files are missing (e.g. no stems)" },
+  { value: "quality", label: "Poor sound quality" },
+  { value: "other", label: "Something else" },
+] as const;
+
 export const MIN_PAYOUT = 2000;
 export const HOLD_DAYS = 14;
 

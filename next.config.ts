@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/fingerprint": ["./bin/fpcalc"],
     "/admin/**": ["./bin/fpcalc"],
+    "/api/files-check": ["./bin/fpcalc"],
   },
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },

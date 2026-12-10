@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { FileCheck } from "@/components/file-status";
 import { KIT_TYPES } from "@/components/beat-card";
 import { ActionForm } from "@/components/forms";
 import { reviewKit } from "@/app/actions/admin";
@@ -32,6 +33,16 @@ export default async function AdminKits() {
             <Link href={`/kits/${k.id}`} className="text-lg font-semibold hover:text-saffron">{k.title}</Link>
             <span className="text-sm text-muted">by {k.producer?.stage_name} · {KIT_TYPES[k.kit_type]} · {pkr(k.price_pkr)} · uploaded {date(k.created_at)}</span>
             {k.status === "rejected" && <span className="badge border-henna/60 text-henna">taken down</span>}
+            {k.has_file && (() => {
+              const c = (k.file_checks as Record<string, FileCheck> | null)?.kit;
+              if (!c) return <span className="badge">ZIP not checked yet</span>;
+              return (
+                <span title={[...c.issues, ...c.warnings].join("\n") || "No problems"}
+                  className={`badge ${!c.ok ? "border-henna/60 text-henna" : c.warnings.length ? "border-saffron/50 text-saffron" : "border-teal/50 text-teal"}`}>
+                  ZIP {!c.ok ? `✗ ${c.issues[0]}` : c.warnings.length ? `! ${c.warnings[0]}` : `✓ ${c.info.files ?? ""} files`}
+                </span>
+              );
+            })()}
           </div>
           {k.description && <p className="text-sm text-muted">{k.description}</p>}
           {publicUrl(k.preview_path) && <audio controls preload="none" src={publicUrl(k.preview_path)!} className="w-full" />}

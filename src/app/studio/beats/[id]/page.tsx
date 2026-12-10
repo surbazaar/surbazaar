@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BeatFields } from "@/components/beat-fields";
 import { ActionForm, Submit } from "@/components/forms";
+import { FileStatus, type FileCheck } from "@/components/file-status";
 import { StatusBadge } from "@/components/status";
 import { removeBeat, updateBeat } from "@/app/actions/producer";
 import { requireProducer } from "@/lib/auth";
@@ -24,10 +25,14 @@ export default async function EditBeatPage({ params }: { params: Promise<{ id: s
         <Link href={`/beats/${beat.id}`} className="link text-sm">View page</Link>
       </div>
       {beat.review_note && <p className="card p-4 text-sm text-saffron">Taken down by SurBazaar: {beat.review_note}</p>}
-      <p className="text-sm text-muted">
-        Files: preview ✓ · MP3 {beat.has_mp3 ? "✓" : "—"} · WAV {beat.has_wav ? "✓" : "—"} · stems {beat.has_stems ? "✓" : "—"}.
-        To replace audio, remove this beat and upload it again.
-      </p>
+      {!frozen && beat.status !== "removed" && (
+        <FileStatus kind="beat" id={beat.id} checks={beat.file_checks as Record<string, FileCheck> | null} checkedAt={beat.files_checked_at}
+          slots={[
+            { key: "mp3", label: "Untagged MP3", ext: "mp3", mime: "audio/mpeg", kind: "audio", has: beat.has_mp3, path: `${user.id}/${beat.id}/master.mp3`, hint: "Same beat as the preview, no voice tag, 320 kbps." },
+            { key: "wav", label: "Untagged WAV", ext: "wav", mime: "audio/wav", kind: "audio", has: beat.has_wav, path: `${user.id}/${beat.id}/master.wav`, hint: "Exported straight from your DAW, 44.1 kHz or higher." },
+            { key: "stems", label: "Stems (ZIP)", ext: "zip", mime: "application/zip", kind: "zip", has: beat.has_stems, path: `${user.id}/${beat.id}/stems.zip`, hint: "Each track as its own WAV, all in one ZIP." },
+          ]} />
+      )}
       {frozen ? (
         <p className="card p-6 text-muted">This beat was sold exclusively and can no longer be edited.</p>
       ) : (

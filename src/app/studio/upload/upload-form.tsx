@@ -166,6 +166,17 @@ export function UploadForm({ userId }: { userId: string }) {
         router.refresh();
         return setError(`This audio sounds the same as "${fp.matchTitle}" by another producer, so it was taken down automatically. If it really is your beat, message support with your project file.`);
       }
+      if (masters.mp3 || masters.wav || masters.stems) {
+        setStatus("Checking your files (quality, same beat as preview, ZIP contents)…");
+        const fc = await fetch("/api/files-check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "beat", id: beatId }) })
+          .then((r) => r.json()).catch(() => ({})) as { problems?: string[] };
+        if (fc.problems?.length) {
+          // The beat is live, but licences with a bad file are paused: send them to fix it.
+          router.push(`/studio/beats/${beatId}`);
+          router.refresh();
+          return;
+        }
+      }
       setStatus(fp.result === "similar" ? "Your beat is live. It sounds close to another beat, so our team will take a quick look." : "Done! Your beat is live.");
       router.push(`/beats/${beatId}`);
       router.refresh();

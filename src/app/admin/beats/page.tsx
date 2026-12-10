@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/forms";
-import { featureBeat, reviewBeat, runFingerprintSweep } from "@/app/actions/admin";
+import { featureBeat, reviewBeat, runFileSweep, runFingerprintSweep } from "@/app/actions/admin";
+import type { FileCheck } from "@/components/file-status";
 import { requireAdmin } from "@/lib/auth";
 import { genreLabel, MASTER_FILENAMES } from "@/lib/constants";
 import { date, pkr, publicUrl } from "@/lib/utils";
+
+export const maxDuration = 300;
 
 export const metadata = { title: "Uploads · Admin" };
 
@@ -34,10 +37,11 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
         Uploads go live instantly. Spot-check new ones here: voice tag on the preview, correct tags, no recognisable
         commercial samples, AI use declared. Take down anything that breaks the rules — the producer sees your note.
       </p>
-      <ActionForm action={runFingerprintSweep} className="flex items-center gap-3 text-sm">
-        <button className="btn-ghost">Run audio check on unchecked uploads</button>
-        <span className="text-muted">Normally runs automatically after each upload.</span>
-      </ActionForm>
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <ActionForm action={runFingerprintSweep}><button className="btn-ghost">Run audio check on unchecked uploads</button></ActionForm>
+        <ActionForm action={runFileSweep}><button className="btn-ghost">Check buyer files on unchecked uploads</button></ActionForm>
+        <span className="text-muted">Both normally run automatically after each upload.</span>
+      </div>
       {!beats?.length && <p className="rounded-3xl border border-dashed border-white/10 bg-white/[0.015] p-10 text-center text-muted">No uploads yet.</p>}
       {beats?.map((b) => (
         <div key={b.id} className={`card space-y-3 p-5 ${b.status === "rejected" || b.status === "removed" ? "border-henna/30 opacity-70" : ""}`}>
@@ -59,6 +63,18 @@ export default async function AdminBeats({ searchParams }: { searchParams: Promi
                 : <span className="badge border-saffron/50 text-saffron">Exclusive: not confirmed (old upload)</span>
             )}
           </div>
+          {(b.has_mp3 || b.has_wav || b.has_stems) && (
+            <div className="flex flex-wrap items-start gap-2 text-xs">
+              <span className="pt-0.5 text-muted">Buyer files:</span>
+              {!b.files_checked_at && <span className="badge">not checked yet</span>}
+              {b.file_checks && Object.entries(b.file_checks as Record<string, FileCheck>).map(([k, c]) => (
+                <span key={k} title={[...c.issues, ...c.warnings].join("\n") || "No problems"}
+                  className={`badge ${!c.ok ? "border-henna/60 text-henna" : c.warnings.length ? "border-saffron/50 text-saffron" : "border-teal/50 text-teal"}`}>
+                  {k.toUpperCase()} {!c.ok ? `✗ ${c.issues[0]}` : c.warnings.length ? `! ${c.warnings[0]}` : "✓"}
+                </span>
+              ))}
+            </div>
+          )}
           {publicUrl(b.preview_path) && <audio controls preload="none" src={publicUrl(b.preview_path)!} className="w-full" />}
           <div className="flex flex-wrap gap-3 text-sm">
             {(["mp3", "wav", "stems"] as const).map((k) => {

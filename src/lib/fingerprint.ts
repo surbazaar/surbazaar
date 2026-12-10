@@ -1,9 +1,10 @@
 import { execFile } from "node:child_process";
-import { copyFile, chmod, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { fpcalcPath } from "@/lib/fpcalc";
 import { publicUrl } from "@/lib/utils";
 
 const run = promisify(execFile);
@@ -24,18 +25,6 @@ export function similarity(a: number[], b: number[], maxShift = 80, minOverlap =
     if (n >= minOverlap) best = Math.max(best, 1 - bits / (32 * n));
   }
   return best;
-}
-
-let binary: Promise<string> | null = null;
-/** fpcalc ships in /bin; copy it to /tmp so it is executable on serverless hosts. */
-function fpcalcPath() {
-  binary ??= (async () => {
-    const src = path.join(process.cwd(), "bin", "fpcalc");
-    const dst = path.join(tmpdir(), "fpcalc");
-    try { await stat(dst); } catch { await copyFile(src, dst); await chmod(dst, 0o755); }
-    return dst;
-  })();
-  return binary;
 }
 
 /** Downloads a public preview and returns its raw Chromaprint fingerprint. */

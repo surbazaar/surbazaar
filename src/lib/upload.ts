@@ -18,6 +18,7 @@ export async function uploadResumable(
   file: File,
   contentType: string,
   onProgress?: (pct: number) => void,
+  upsert = false,
 ): Promise<void> {
   const sb = createClient();
   const { data } = await sb.auth.getSession();
@@ -31,7 +32,7 @@ export async function uploadResumable(
       headers: {
         authorization: `Bearer ${token}`,
         apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-        "x-upsert": "false",
+        "x-upsert": upsert ? "true" : "false",
       },
       uploadDataDuringCreation: true,
       removeFingerprintOnSuccess: true,

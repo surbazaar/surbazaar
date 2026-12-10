@@ -77,6 +77,14 @@ export function KitUploadForm({ userId }: { userId: string }) {
         file_hash: hash,
       });
       if (ke) throw new Error(ke.message);
+      setStatus("Checking what's inside the ZIP…");
+      const fc = await fetch("/api/files-check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "kit", id: kitId }) })
+        .then((r) => r.json()).catch(() => ({})) as { problems?: string[] };
+      if (fc.problems?.length) {
+        router.push(`/studio/kits/${kitId}`);
+        router.refresh();
+        return;
+      }
       router.push(`/kits/${kitId}`);
       router.refresh();
     } catch (err) {

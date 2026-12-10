@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/components/forms";
+import { FILE_PROBLEMS } from "@/lib/constants";
 import { errMsg } from "@/lib/utils";
 
 async function userOrLogin(next: string) {
@@ -168,6 +169,18 @@ export async function submitPayment(orderId: string, reference: string, proof: s
   revalidatePath(`/orders/${orderId}`);
   revalidatePath("/admin/orders");
   return { ok: "Thanks! We're checking your payment — usually within a few hours. Your downloads unlock here as soon as it's confirmed." };
+}
+
+export async function reportFileProblem(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  const supabase = await createClient();
+  const item = String(fd.get("item_id") ?? "");
+  const problem = String(fd.get("problem") ?? "");
+  const details = String(fd.get("details") ?? "").trim();
+  if (!FILE_PROBLEMS.some((p) => p.value === problem)) return { error: "Choose what's wrong." };
+  const label = FILE_PROBLEMS.find((p) => p.value === problem)!.label;
+  const { error } = await supabase.rpc("report_file_problem", { p_item: item, p_problem: label, p_details: details.slice(0, 1500) });
+  if (error) return { error: errMsg(error) };
+  return { ok: "Thanks — we'll look at it within 48 hours. If the files are wrong and can't be fixed, you get a full refund." };
 }
 
 export async function cancelOrder(fd: FormData) {

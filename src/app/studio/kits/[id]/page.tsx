@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { KIT_TYPES } from "@/components/beat-card";
 import { ActionForm, Submit } from "@/components/forms";
+import { FileStatus, type FileCheck } from "@/components/file-status";
 import { StatusBadge } from "@/components/status";
 import { removeKit, updateKit } from "@/app/actions/producer";
 import { requireProducer } from "@/lib/auth";
@@ -23,6 +24,10 @@ export default async function EditKitPage({ params }: { params: Promise<{ id: st
         <Link href={`/kits/${kit.id}`} className="link text-sm">View page</Link>
       </div>
       {kit.review_note && <p className="card p-4 text-sm text-saffron">Taken down by SurBazaar: {kit.review_note}</p>}
+      {kit.status !== "removed" && (
+        <FileStatus kind="kit" id={kit.id} checks={kit.file_checks as Record<string, FileCheck> | null} checkedAt={kit.files_checked_at}
+          slots={[{ key: "kit", label: "Kit (ZIP)", ext: "zip", mime: "application/zip", kind: "zip", has: kit.has_file, path: `${user.id}/kits/${kit.id}/kit.zip`, hint: "All sounds, MIDI and presets in one ZIP. No installers or other archives inside." }]} />
+      )}
       <ActionForm action={updateKit} className="card space-y-4 p-6">
         <input type="hidden" name="kit_id" value={kit.id} />
         <div className="grid gap-4 sm:grid-cols-2">
