@@ -66,10 +66,10 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             </div>
           ) : null}
 
-          <div className="grid gap-5 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-start">
+          <div className="grid gap-5 sm:grid-cols-[260px_minmax(0,1fr)] sm:items-center">
             {s?.qr_url && (
-              <div className="mx-auto w-full max-w-[220px] text-center">
-                <div className="overflow-hidden rounded-2xl bg-white p-2"><img src={s.qr_url} alt="Easypaisa QR code" className="w-full" /></div>
+              <div className="mx-auto w-full max-w-[280px] text-center">
+                <div className="rounded-2xl bg-white p-3 shadow-[0_20px_60px_-30px_rgb(255_139_26/0.7)]"><img src={s.qr_url} alt="Easypaisa QR code" className="aspect-square w-full [image-rendering:pixelated]" /></div>
                 <p className="mt-2 text-xs text-muted">Scan with Easypaisa, JazzCash or any banking app</p>
               </div>
             )}
