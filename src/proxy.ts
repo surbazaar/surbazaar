@@ -3,7 +3,7 @@ import { updateSession } from "@/lib/supabase/proxy";
 
 // The old Vercel address forwards visitors to the real domain.
 // Off until surbazaar.pk resolves everywhere (.pk DNS still spreading); flip to true then.
-const REDIRECT_OLD_HOST = false;
+const REDIRECT_OLD_HOST = true;
 const OLD_HOST = "surbazaar.vercel.app";
 const SITE = "https://surbazaar.pk";
 
