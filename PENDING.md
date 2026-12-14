@@ -34,5 +34,5 @@
 - Domain surbazaar.pk bought and attached (waiting for .pk DNS to update); Vercel Pro + Supabase Pro active
 - Upload limit 200 MB for masters/stems; leaked-password protection on; auth redirect URLs include surbazaar.pk
 - Auto licensing: producer-set terms, frozen terms per sale, contract PDF with QR, exclusive aftermath + notifications
-- 14-day earnings review hold
+- 5-day earnings review hold (was 14)
 - Seller safety: 3 free uploads, CNIC + selfie review, verified badge, strikes, audio fingerprint duplicate check

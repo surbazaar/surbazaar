@@ -143,7 +143,7 @@ export const FILE_PROBLEMS = [
 ] as const;
 
 export const MIN_PAYOUT = 2000;
-export const HOLD_DAYS = 14;
+export const HOLD_DAYS = 5;
 
 export function genreLabel(v: string) {
   return GENRES.find((g) => g.value === v)?.label ?? v;
