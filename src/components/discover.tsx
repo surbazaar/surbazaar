@@ -27,7 +27,7 @@ export function FilterMenu({ label, value, options, wide }: { label: string; val
       {open && (
         <div className={`absolute top-full left-0 z-40 mt-1 max-h-80 overflow-y-auto rounded-xl border border-white/10 bg-panel p-1.5 shadow-2xl shadow-black/60 ${wide ? "w-64" : "w-48"}`}>
           {options.map((o) => (
-            <Link key={o.href + o.label} href={o.href} scroll={false} onClick={() => setOpen(false)}
+            <Link key={o.href + o.label} href={o.href} rel="nofollow" scroll={false} onClick={() => setOpen(false)}
               className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm transition ${o.on ? "bg-saffron/15 font-semibold text-saffron" : "text-sand hover:bg-white/[0.06]"}`}>
               {o.label}{o.on && <span>✓</span>}
             </Link>

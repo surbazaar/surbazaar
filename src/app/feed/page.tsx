@@ -7,7 +7,12 @@ import { TrackList } from "@/components/track-list";
 import { getSession } from "@/lib/auth";
 import { GENRES, INSTRUMENTS, KEYS, LICENCES, MOODS, genreLabel, type LicenceType } from "@/lib/constants";
 
-export const metadata = { title: "Feed" };
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const sp = await searchParams;
+  // Filtered / shuffled versions of the feed are endless duplicates: keep them out of search engines.
+  const filtered = Object.values(sp).some((v) => v !== undefined && v !== "");
+  return { title: "Feed", alternates: { canonical: "/feed" }, ...(filtered ? { robots: { index: false, follow: false } } : {}) };
+}
 
 type SP = {
   c?: string; tag?: string; genre?: string; mood?: string; inst?: string; key?: string; bpm?: string;
@@ -143,7 +148,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
             const on = c.id === cat;
             const cover = c.href ? null : base[c.id]?.find((b) => b.artwork_path);
             return (
-              <Link key={c.id} href={c.href ?? link({ c: c.id === "for-you" ? undefined : c.id, tag: undefined })} scroll={false}
+              <Link key={c.id} rel="nofollow" href={c.href ?? link({ c: c.id === "for-you" ? undefined : c.id, tag: undefined })} scroll={false}
                 className={`group flex w-32 shrink-0 flex-col items-center gap-3 rounded-2xl border px-2 pt-4 pb-3 transition sm:w-40 ${on ? "border-saffron bg-saffron/[0.08] shadow-[0_0_0_1px_rgb(255_139_26/0.4),0_20px_50px_-25px_rgb(255_139_26/0.6)]" : "border-transparent hover:bg-white/[0.04]"}`}>
                 <span className={`relative grid h-20 w-20 place-items-center overflow-hidden rounded-full ring-2 transition sm:h-24 sm:w-24 ${on ? "ring-saffron" : "ring-white/10 group-hover:ring-white/30"}`}>
                   {cover ? <Artwork path={cover.artwork_path} title={cover.title} className="absolute inset-0 h-full scale-110 opacity-60" /> : <span className="glow absolute inset-0 opacity-80" />}
@@ -167,11 +172,11 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         <span className="h-6 w-px shrink-0 bg-white/10" />
         <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {chips.map((c) => (
-            <Link key={c.key} href={link(c.patch)} scroll={false}
+            <Link key={c.key} rel="nofollow" href={link(c.patch)} scroll={false}
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap transition ${c.on ? "bg-saffron text-ink" : "bg-white/[0.07] text-sand hover:bg-white/[0.14]"}`}>{c.label}</Link>
           ))}
         </div>
-        <Link href={link({ shuffle: String((Number(sp.shuffle) || 0) + 1) })} scroll={false}
+        <Link rel="nofollow" href={link({ shuffle: String((Number(sp.shuffle) || 0) + 1) })} scroll={false}
           className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-sm font-semibold hover:border-saffron hover:text-saffron">
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15m0 5v-5h5" /></svg>
           Refresh
@@ -190,14 +195,14 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         <FilterMenu label="Instruments" value={sp.inst} wide options={opt("inst", INSTRUMENTS.map((m) => [m, m]))} />
         <FilterMenu label="Key" value={sp.key} options={opt("key", KEYS.map((k) => [k, k]))} />
         <div className="ml-auto flex items-center gap-2">
-          {activeFilters.length > 0 && <Link href={link({ tag: undefined, genre: undefined, mood: undefined, inst: undefined, key: undefined, bpm: undefined, price: undefined, lic: undefined, liked: undefined, range: undefined })} scroll={false} className="text-sm text-muted hover:text-henna">Clear filters</Link>}
-          {user && <Link href={link({ liked: sp.liked ? undefined : "1" })} scroll={false} title="Only liked tracks" aria-label="Only liked tracks" aria-pressed={!!sp.liked}
+          {activeFilters.length > 0 && <Link rel="nofollow" href={link({ tag: undefined, genre: undefined, mood: undefined, inst: undefined, key: undefined, bpm: undefined, price: undefined, lic: undefined, liked: undefined, range: undefined })} scroll={false} className="text-sm text-muted hover:text-henna">Clear filters</Link>}
+          {user && <Link rel="nofollow" href={link({ liked: sp.liked ? undefined : "1" })} scroll={false} title="Only liked tracks" aria-label="Only liked tracks" aria-pressed={!!sp.liked}
             className={`grid h-9 w-9 place-items-center rounded-full border transition ${sp.liked ? "border-saffron bg-saffron text-ink" : "border-white/10 text-sand hover:border-saffron hover:text-saffron"}`}>
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill={sp.liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /></svg>
           </Link>}
           <div className="flex overflow-hidden rounded-lg border border-white/10">
             {(["list", "grid"] as const).map((v) => (
-              <Link key={v} href={link({ view: v === "grid" ? undefined : "list" })} scroll={false} aria-label={`${v} view`} aria-pressed={view === v}
+              <Link key={v} rel="nofollow" href={link({ view: v === "grid" ? undefined : "list" })} scroll={false} aria-label={`${v} view`} aria-pressed={view === v}
                 className={`grid h-9 w-10 place-items-center transition ${view === v ? "bg-white/[0.12] text-sand" : "text-muted hover:text-sand"}`}>
                 {v === "list"
                   ? <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
