@@ -1,3 +1,4 @@
+import { redirectAdmin } from "@/lib/admin-guard";
 import Link from "next/link";
 import { ActionForm, Submit } from "@/components/forms";
 import { applyProducer } from "@/app/actions/producer";
@@ -7,6 +8,7 @@ import { Backdrop, Eyebrow, PageHeader } from "@/components/page-header";
 export const metadata = { title: "Start selling" };
 
 export default async function SellPage() {
+  await redirectAdmin();
   const { supabase, user } = await requireUser("/sell");
   const { data: p } = await supabase.from("producer_profiles").select("*").eq("user_id", user.id).maybeSingle();
 

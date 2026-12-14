@@ -31,6 +31,7 @@ async function Header() {
     alerts = (a as number | null) ?? 0;
     producerStatus = producer?.status ?? null;
   }
+  const isAdmin = profile?.role === "admin";
   const nav = [
     ["/feed", "Feed"],
     ["/beats", "Tracks"],
@@ -52,7 +53,9 @@ async function Header() {
           </label>
         </form>
         <div className="ml-auto flex shrink-0 items-center gap-2 text-sm">
-          {producerStatus !== "approved" && (
+          {isAdmin ? (
+            <Link href="/admin" className="hidden whitespace-nowrap font-semibold text-saffron xl:block">Admin panel</Link>
+          ) : producerStatus !== "approved" && (
             <Link href="/sell" className="hidden whitespace-nowrap text-muted hover:text-sand xl:block">Start selling</Link>
           )}
           {user ? (
@@ -60,9 +63,11 @@ async function Header() {
               <IconLink href="/notifications" label="Notifications" badge={alerts}>
                 <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16ZM10 20.5a2 2 0 0 0 4 0" />
               </IconLink>
-              <IconLink href="/cart" label="Cart" badge={cartCount}>
-                <path d="M3 4h2l2.4 11h11L21 7H6.2" /><circle cx="9" cy="19.5" r="1.3" /><circle cx="17" cy="19.5" r="1.3" />
-              </IconLink>
+              {!isAdmin && (
+                <IconLink href="/cart" label="Cart" badge={cartCount}>
+                  <path d="M3 4h2l2.4 11h11L21 7H6.2" /><circle cx="9" cy="19.5" r="1.3" /><circle cx="17" cy="19.5" r="1.3" />
+                </IconLink>
+              )}
               <AccountMenu
                 name={profile?.display_name ?? ""}
                 email={profile?.email ?? user.email ?? null}
@@ -82,7 +87,8 @@ async function Header() {
       <div className="flex items-center gap-4 overflow-x-auto px-4 pb-2 text-sm text-muted lg:hidden">
         {nav.map(([h, l]) => <Link key={h} href={h} className="shrink-0 whitespace-nowrap">{l}</Link>)}
         <Link href="/search" className="shrink-0 md:hidden">Search</Link>
-        {producerStatus !== "approved" && <Link href="/sell" className="shrink-0">Sell</Link>}
+        {isAdmin ? <Link href="/admin" className="shrink-0 text-saffron">Admin</Link>
+          : producerStatus !== "approved" && <Link href="/sell" className="shrink-0">Sell</Link>}
       </div>
     </header>
   );

@@ -1,3 +1,4 @@
+import { redirectAdmin } from "@/lib/admin-guard";
 import Link from "next/link";
 import { Artwork } from "@/components/beat-card";
 import { BillingSection, CouponToggle, ReviewLicence, type Billing } from "@/components/cart-ui";
@@ -18,6 +19,7 @@ type Line = {
 type Quote = { items: Line[]; subtotal: number; discount: number; total: number; coupon: "applied" | "invalid" | null };
 
 export default async function CartPage({ searchParams }: { searchParams: Promise<{ coupon?: string; billing?: string }> }) {
+  await redirectAdmin();
   const { coupon = "", billing: openBilling } = await searchParams;
   const { supabase, user, profile } = await requireUser("/cart");
   const [{ data }, { data: billing }] = await Promise.all([

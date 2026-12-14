@@ -1,3 +1,4 @@
+import { redirectAdmin } from "@/lib/admin-guard";
 import { Backdrop, Eyebrow } from "@/components/page-header";
 import { SubNav } from "@/components/sub-nav";
 
@@ -15,7 +16,8 @@ const LINKS: [string, string][] = [
   ["/pricing", "Plan"],
 ];
 
-export default function StudioLayout({ children }: { children: React.ReactNode }) {
+export default async function StudioLayout({ children }: { children: React.ReactNode }) {
+  await redirectAdmin();
   return (
     <div className="space-y-8">
       <div className="relative -mx-4 -mt-8 overflow-hidden border-b border-white/[0.06] px-4 pt-8 pb-5">

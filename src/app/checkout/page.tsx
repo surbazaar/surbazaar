@@ -1,3 +1,4 @@
+import { redirectAdmin } from "@/lib/admin-guard";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { placeOrder } from "@/app/actions/shop";
@@ -34,6 +35,7 @@ function MethodIcon({ id }: { id: string }) {
 }
 
 export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ coupon?: string }> }) {
+  await redirectAdmin();
   const { coupon = "" } = await searchParams;
   const { supabase, user, profile } = await requireUser("/checkout");
   const [{ data }, { data: billing }, { data: s }] = await Promise.all([
