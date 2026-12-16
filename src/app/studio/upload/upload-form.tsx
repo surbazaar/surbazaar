@@ -113,8 +113,9 @@ export function UploadForm({ userId }: { userId: string }) {
     try {
       setStatus("Checking fingerprint…");
       const hash = await sha256(preview);
-      const { data: dup } = await supabase.rpc("hash_in_use", { p_hash: hash });
-      if (dup) throw new Error("This preview matches a file another producer already uploaded. If it's yours, contact support.");
+      const { data: dup } = await supabase.rpc("hash_owner", { p_hash: hash });
+      if (dup === "own") throw new Error("You already uploaded this beat. Open it in Studio → Beats and edit it instead of uploading it again.");
+      if (dup === "other") throw new Error("This preview matches a beat another producer already uploaded. If it's yours, DM us on Instagram @surbazaar27.");
 
       await put("previews", `${base}/preview.mp3`, preview);
       let artworkPath: string | null = null;

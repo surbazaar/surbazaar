@@ -74,7 +74,7 @@ export function BeatFields({ d = {} }: { d?: BeatDefaults }) {
             return (
               <div key={t} className="flex flex-wrap items-center gap-3 rounded-lg border border-line p-3">
                 <label className="flex min-w-48 flex-1 items-center gap-2 text-sm">
-                  <input type="checkbox" name={`lic_${t}`} defaultChecked={l ? l.enabled : t !== "exclusive"} className="accent-saffron" />
+                  <input type="checkbox" name={`lic_${t}`} defaultChecked={l ? l.enabled : t !== "exclusive" && t !== "free"} className="accent-saffron" />
                   <span>
                     <b>{info.name}</b> <span className="text-muted">· {info.files}</span>
                   </span>

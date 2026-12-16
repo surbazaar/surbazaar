@@ -202,3 +202,6 @@ export const PAYMENT_METHODS = [
   { id: "bank_transfer", name: "Bank transfer", hint: "IBFT / online banking to our account" },
 ] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number]["id"];
+
+/** Support contact: questions and file/payment problems go to our Instagram DMs. */
+export const INSTAGRAM = { handle: "surbazaar27", url: "https://instagram.com/surbazaar27" };

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
+import { INSTAGRAM } from "@/lib/constants";
 
 export const metadata = { title: "Payments & refunds" };
 
@@ -27,6 +28,11 @@ export default function RefundsPage() {
             <li><b className="text-sand">Changed your mind:</b> beats are digital and the files are yours as soon as you download them, so we can&apos;t refund a licence once the files have been downloaded.</li>
             <li>When a licence is refunded it stops being valid, and the licence check at <Link href="/verify" className="text-saffron">/verify</Link> shows it as refunded.</li>
           </ul>
+        </section>
+        <section className="card p-6">
+          <h2 className="h-display text-lg text-sand">Contact us</h2>
+          <p className="mt-2">Questions about a payment, a licence or your files? DM us on Instagram and include your order number.</p>
+          <a href={INSTAGRAM.url} target="_blank" rel="noopener noreferrer" className="btn-primary mt-4 inline-flex">DM @{INSTAGRAM.handle} on Instagram</a>
         </section>
       </div>
     </article>

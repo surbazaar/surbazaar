@@ -116,7 +116,7 @@ export function BeatCard({ beat, list }: { beat: BeatRow; list?: Track[] }) {
       {beat.producer && (
         <Link href={`/p/${beat.producer.slug}`} className="block truncate text-xs text-muted hover:text-sand">{beat.producer.stage_name}</Link>
       )}
-      <div className="mt-0.5 text-xs font-semibold text-saffron">{price ? pkr(price) : hasFree ? "Free" : ""}</div>
+      <div className="mt-0.5 text-xs font-semibold text-saffron">{price ? pkr(price) : hasFree ? "Free" : ""}{price && hasFree ? <span className="font-normal text-muted"> · free download</span> : null}</div>
     </div>
   );
 }
