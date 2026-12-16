@@ -36,3 +36,9 @@
 - Auto licensing: producer-set terms, frozen terms per sale, contract PDF with QR, exclusive aftermath + notifications
 - 5-day earnings review hold (was 14)
 - Seller safety: 3 free uploads, CNIC + selfie review, verified badge, strikes, audio fingerprint duplicate check
+
+## Analytics (GA4 G-DJYRLZ2FLG) — your steps
+- [ ] GA: Enhanced measurement → Page views → untick "Page changes based on browser history events"
+- [ ] GA: after events show up (≤24h), Admin → Events → mark sign_up and purchase as key events
+- [ ] Search Console: add Domain property surbazaar.pk, TXT record in Cloudflare, then link it in GA
+- [ ] Use UTM links in Instagram bio / stories / WhatsApp
