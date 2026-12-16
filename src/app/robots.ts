@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/favicon.ico", "/icon", "/apple-icon", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest"],
+        allow: ["/", "/favicon.ico", "/icon", "/apple-icon", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest", "/sitemap.xml"],
         disallow: [
           "/*?",
           "/api/",
@@ -30,6 +30,7 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
+    sitemap: `${SITE}/sitemap.xml`,
     host: SITE,
   };
 }
