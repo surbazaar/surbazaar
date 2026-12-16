@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -37,7 +38,10 @@ export function LicencePicker({ beatId, title, offers, hasFree, terms }: { beatI
     start(async () => {
       const r = await addLicenceToCart(beatId, chosen.type, buyNow);
       if (r?.error) setError(r.error);
-      else if (r?.ok) { setToast(`${title} was added to your cart.`); router.refresh(); }
+      else if (r?.ok) {
+        track("add_to_cart", { currency: "PKR", value: chosen.price, items: [{ item_id: beatId, item_name: title, item_variant: chosen.type, price: chosen.price, quantity: 1 }] });
+        setToast(`${title} was added to your cart.`); router.refresh();
+      }
     });
   };
 

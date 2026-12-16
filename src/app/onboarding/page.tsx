@@ -1,3 +1,4 @@
+import { TrackOnMount } from "@/components/track-on-mount";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { GENRES } from "@/lib/constants";
@@ -45,6 +46,8 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   const creators: Creator[] = ((people ?? []) as Creator[]).filter((c) => c.user_id !== user.id);
 
   return (
+    <>
+    {!edit && <TrackOnMount event="sign_up" once={`signup:${profile.id}`} />}
     <Onboarding
       name={profile.display_name?.split(" ")[0] || ""}
       next={next}
@@ -58,5 +61,6 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
         follow: (mine ?? []).map((f) => f.producer_id),
       }}
     />
+    </>
   );
 }

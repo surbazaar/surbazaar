@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -74,6 +75,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       const key = `${t.kind ?? "beat"}:${t.id}`;
       if (t.kind !== "sample" && !counted.current.has(key)) {
         counted.current.add(key);
+        track("play_preview", { item_id: t.id, item_name: t.title, item_category: t.kind ?? "beat", producer: t.producer });
         const sb = createClient();
         (t.kind === "kit" ? sb.rpc("increment_kit_play", { p_kit: t.id }) : sb.rpc("increment_play", { p_beat: t.id })).then(() => {});
       }

@@ -1,3 +1,4 @@
+import { TrackOnMount } from "@/components/track-on-mount";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyField, PaymentProofForm } from "@/components/pay-box";
@@ -32,8 +33,12 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!order) notFound();
   const items = order.order_items as Item[];
   const { data: s } = await supabase.from("site_settings").select("*").single();
+  const gaItems = items.map((i) => ({ item_id: i.beat_id ?? i.kit_id, item_name: i.beat_title, item_variant: i.licence_type ?? "kit", item_category: i.kit_id ? "kit" : "beat", affiliation: i.producer_name, price: i.price_pkr, quantity: 1 }));
   return (
     <div className="space-y-6">
+      {order.status === "paid" && (order.total_pkr > 0
+        ? <TrackOnMount event="purchase" once={`purchase:${order.id}`} params={{ transaction_id: order.order_number, currency: "PKR", value: order.total_pkr, items: gaItems }} />
+        : <TrackOnMount event="free_download" once={`free:${order.id}`} params={{ items: gaItems }} />)}
       <PageHeader eyebrow="Order" title={<span className="font-mono">{order.order_number}</span>} small
         sub={<>Placed {date(order.created_at)} · Licensee: <b className="text-sand">{order.buyer_name}</b></>}>
         <StatusBadge status={order.status} />

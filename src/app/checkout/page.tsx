@@ -1,3 +1,4 @@
+import { TrackOnMount } from "@/components/track-on-mount";
 import { redirectAdmin } from "@/lib/admin-guard";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -53,6 +54,8 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-8">
+      <TrackOnMount event="begin_checkout" params={{ currency: "PKR", value: quote.total,
+        items: quote.items.map((i) => ({ item_id: i.item_id, item_name: i.title, item_variant: i.licence_type ?? "kit", item_category: i.kind, price: i.price, quantity: 1 })) }} />
       {/* steps */}
       <ol className="flex items-center gap-3 pt-2 text-sm">
         {[["Cart", true], ["Checkout", true], ["Pay & download", false]].map(([label, done], i) => (
