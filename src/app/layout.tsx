@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INSTAGRAM } from "@/lib/constants";
+import { Analytics } from "@/components/analytics";
 import "@fontsource-variable/unbounded";
 import "@fontsource-variable/manrope";
 import "./globals.css";
@@ -143,6 +144,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="min-h-screen">
+        <Analytics />
         <PlayerProvider>
           <Header />
           <main className="mx-auto max-w-7xl px-4 py-8">{children}</main>

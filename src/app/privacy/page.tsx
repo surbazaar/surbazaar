@@ -16,6 +16,7 @@ export default function PrivacyPage() {
             <li>Your name and email address, from the sign-up form or from Google if you continue with Google.</li>
             <li>Your taste preferences (genres, tags and producers you follow), likes, plays, messages and orders.</li>
             <li>For producers: stage name, city, bio, uploaded audio and artwork, and payout details (CNIC, phone, bank or wallet).</li>
+            <li>Usage data from Google Analytics: pages you visit, your device and browser, and your approximate city or country. It uses cookies and doesn&apos;t include your name, email or payment details.</li>
           </ul>
         </section>
         <section className="card p-6">
