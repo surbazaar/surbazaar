@@ -24,7 +24,11 @@ export default async function EditBeatPage({ params }: { params: Promise<{ id: s
         <StatusBadge status={beat.status} />
         <Link href={`/beats/${beat.id}`} className="link text-sm">View page</Link>
       </div>
-      {beat.review_note && <p className="card p-4 text-sm text-saffron">Taken down by SurBazaar: {beat.review_note}</p>}
+      {beat.review_note && (
+        <p className="card p-4 text-sm text-saffron">
+          {beat.review_note.startsWith("Hidden:") ? beat.review_note.replace(/^Hidden: /, "Not on sale yet: ") : `Taken down by SurBazaar: ${beat.review_note}`}
+        </p>
+      )}
       {!frozen && beat.status !== "removed" && (
         <FileStatus kind="beat" id={beat.id} checks={beat.file_checks as Record<string, FileCheck> | null} checkedAt={beat.files_checked_at}
           slots={[

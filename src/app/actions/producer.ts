@@ -112,6 +112,9 @@ export async function updateBeat(_: ActionResult, fd: FormData): Promise<ActionR
       return { error: `The ${t} licence needs files this beat doesn't have (${req.map((k) => k.slice(4)).join(", ")}).` };
     }
   }
+  if (!(LICENCE_ORDER as LicenceType[]).some((t) => t !== "free" && fd.get(`lic_${t}`))) {
+    return { error: "Add at least one paid licence (Basic or higher). The free licence can only be offered alongside a paid one." };
+  }
   const { error } = await supabase
     .from("beats")
     .update({
@@ -131,7 +134,12 @@ export async function updateBeat(_: ActionResult, fd: FormData): Promise<ActionR
     .eq("id", id);
   if (error) return { error: errMsg(error) };
 
-  for (const t of LICENCE_ORDER as LicenceType[]) {
+  // Switch licences on (paid first) before switching any off, so the beat always keeps a paid licence.
+  const order = [...(LICENCE_ORDER as LicenceType[])].sort((a, b) => {
+    const rank = (t: LicenceType) => (fd.get(`lic_${t}`) ? (t === "free" ? 1 : 0) : 2);
+    return rank(a) - rank(b);
+  });
+  for (const t of order) {
     const enabled = !!fd.get(`lic_${t}`);
     const price = t === "free" ? 0 : Math.floor(Number(fd.get(`price_${t}`)) || 0);
     if (enabled && t !== "free" && price < 100) return { error: `Set a price for the ${t} licence (at least PKR 100).` };
@@ -144,6 +152,8 @@ export async function updateBeat(_: ActionResult, fd: FormData): Promise<ActionR
   }
   revalidatePath(`/studio/beats/${id}`);
   revalidatePath("/studio");
+  revalidatePath(`/beats/${id}`);
+  revalidatePath("/", "layout");
   return { ok: "Saved. Changes are live." };
 }
 

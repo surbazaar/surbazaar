@@ -75,6 +75,7 @@ export function UploadForm({ userId }: { userId: string }) {
       price_pkr: t === "free" ? 0 : Math.floor(Number(fd.get(`price_${t}`)) || 0),
     }));
     if (!licences.length) return setError("Offer at least one licence.");
+    if (!licences.some((l) => l.licence_type !== "free")) return setError("Add at least one paid licence (Basic or higher). The free licence can only be offered alongside a paid one.");
     for (const l of licences) {
       if (l.licence_type !== "free" && l.price_pkr < 100) return setError(`Set a price for the ${l.licence_type} licence (at least PKR 100).`);
       const cap = PRICE_CAPS[l.licence_type as keyof typeof PRICE_CAPS];
