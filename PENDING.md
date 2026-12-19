@@ -42,3 +42,9 @@
 - [ ] GA: after events show up (≤24h), Admin → Events → mark sign_up and purchase as key events
 - [ ] Search Console: add Domain property surbazaar.pk, TXT record in Cloudflare, then link it in GA
 - [ ] Use UTM links in Instagram bio / stories / WhatsApp
+
+## International payments
+- [ ] Open a Payoneer account; use "Request a Payment" links for buyers abroad who DM (confirm their orders manually in Admin)
+- [ ] Apply for a Safepay merchant account (cards, local + international); then I build the card checkout
+- [ ] India: payments not supported for now (Indian import ban + bank blocks) — reply to Indian DMs that free downloads work
+- [x] Checkout shows "Buying from outside Pakistan?" → Instagram DM, only for visitors outside Pakistan
