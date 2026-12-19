@@ -2,10 +2,11 @@ import { TrackOnMount } from "@/components/track-on-mount";
 import { redirectAdmin } from "@/lib/admin-guard";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { placeOrder } from "@/app/actions/shop";
 import { ActionForm, Submit } from "@/components/forms";
 import { requireUser } from "@/lib/auth";
-import { LICENCES, PAYMENT_METHODS, type LicenceType } from "@/lib/constants";
+import { INSTAGRAM, LICENCES, PAYMENT_METHODS, type LicenceType } from "@/lib/constants";
 import { pkr } from "@/lib/utils";
 
 export const metadata = { title: "Checkout" };
@@ -49,6 +50,8 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   if (!billing) redirect("/cart?billing=1");
   if (quote.items.some((i) => !i.available)) redirect("/cart");
   const free = quote.total === 0;
+  const country = (await headers()).get("x-vercel-ip-country");
+  const abroad = !!country && country !== "PK";
   const configured: Record<string, boolean> = { jazzcash: !!s?.jazzcash, easypaisa: !!s?.easypaisa, raast: !!s?.raast_id, bank_transfer: !!s?.iban };
   const licensee = billing.account_type === "business" ? billing.business_name : `${billing.first_name} ${billing.last_name}`.trim();
 
@@ -82,6 +85,17 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
             ) : (
               <>
                 <p className="mt-1 text-sm text-muted">Pay in PKR. After you place the order we show the account details and your order number to use as the reference.</p>
+                {abroad && (
+                  <a href={INSTAGRAM.dm} target="_blank" rel="noopener noreferrer"
+                    className="mt-4 flex items-start gap-3 rounded-xl border border-saffron/30 bg-saffron/[0.07] p-4 text-sm transition hover:border-saffron/60">
+                    <span aria-hidden="true" className="text-lg leading-none">🌍</span>
+                    <span>
+                      <span className="font-semibold">Buying from outside Pakistan?</span>{" "}
+                      <span className="text-muted">Message us on Instagram and we&apos;ll send you a link to pay by card.</span>{" "}
+                      <span className="font-semibold text-saffron">Message @{INSTAGRAM.handle} →</span>
+                    </span>
+                  </a>
+                )}
                 <div role="radiogroup" className="mt-5 grid gap-3 sm:grid-cols-2">
                   {(PAYMENT_METHODS.some((m) => configured[m.id]) ? PAYMENT_METHODS.filter((m) => configured[m.id]) : PAYMENT_METHODS).map((m, i) => (
                     <label key={m.id} className="group relative flex cursor-pointer items-center gap-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 transition hover:border-white/25 has-[:checked]:border-saffron has-[:checked]:bg-saffron/[0.07] has-[:checked]:shadow-[0_0_0_1px_rgb(255_139_26/0.5)]">
