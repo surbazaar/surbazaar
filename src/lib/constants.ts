@@ -204,4 +204,4 @@ export const PAYMENT_METHODS = [
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number]["id"];
 
 /** Support contact: questions and file/payment problems go to our Instagram DMs. */
-export const INSTAGRAM = { handle: "surbazaar27", url: "https://instagram.com/surbazaar27" };
+export const INSTAGRAM = { handle: "surbazaar27", url: "https://instagram.com/surbazaar27", dm: "https://ig.me/m/surbazaar27" };

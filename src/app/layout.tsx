@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { INSTAGRAM } from "@/lib/constants";
 import { Analytics } from "@/components/analytics";
+import { HelpButton } from "@/components/help-button";
 import "@fontsource-variable/unbounded";
 import "@fontsource-variable/manrope";
 import "./globals.css";
@@ -149,6 +150,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           <main className="mx-auto max-w-7xl px-4 py-8">{children}</main>
           <Footer />
+        <HelpButton />
         </PlayerProvider>
       </body>
     </html>
