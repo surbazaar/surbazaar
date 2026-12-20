@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { ActionForm } from "@/components/forms";
 import { StatusBadge } from "@/components/status";
-import { payoutAction } from "@/app/actions/admin";
+import { PayoutForm } from "./payout-form";
 import { requireAdmin } from "@/lib/auth";
 import { date, money } from "@/lib/utils";
 
@@ -17,6 +16,12 @@ export default async function AdminPayouts({ searchParams }: { searchParams: Pro
     .order("created_at")
     .limit(200);
   const total = payouts?.reduce((s, p) => s + p.amount_pkr, 0) ?? 0;
+  const proofs = (payouts ?? []).map((p) => p.proof_path).filter(Boolean) as string[];
+  const signed = new Map<string, string>();
+  if (proofs.length) {
+    const { data } = await supabase.storage.from("payout-proofs").createSignedUrls(proofs, 60 * 30);
+    data?.forEach((d) => d.path && d.signedUrl && signed.set(d.path, d.signedUrl));
+  }
 
   return (
     <div className="space-y-4">
@@ -26,7 +31,7 @@ export default async function AdminPayouts({ searchParams }: { searchParams: Pro
         ))}
         <span className="ml-auto text-muted">{payouts?.length ?? 0} payouts · {money(total)}</span>
       </div>
-      {status === "requested" && <p className="text-sm text-muted">Weekly batch (Thursday): send each transfer, then mark paid with the transaction ID as the note.</p>}
+      {status === "requested" && <p className="text-sm text-muted">Weekly batch (Thursday): send each transfer, then add the TID and the transfer screenshot and press Mark paid. The producer gets a notification and can see the screenshot in their Wallet.</p>}
       <div className="card overflow-x-auto">
         <table className="data-table">
           <thead><tr><th>Requested</th><th>Producer</th><th>Amount</th><th>Send to</th><th>Status</th><th></th></tr></thead>
@@ -37,18 +42,16 @@ export default async function AdminPayouts({ searchParams }: { searchParams: Pro
                 <td>{p.producer?.stage_name}<div className="text-xs text-muted">{p.producer?.private?.legal_name} · {p.producer?.private?.phone}</div></td>
                 <td className="font-semibold">{money(p.amount_pkr)}</td>
                 <td className="text-xs">{p.method}<div className="font-mono">{p.account}</div><div>{p.account_title}</div></td>
-                <td><StatusBadge status={p.status} />{p.admin_note && <div className="text-xs text-muted">{p.admin_note}</div>}</td>
                 <td>
-                  {p.status === "requested" && (
-                    <ActionForm action={payoutAction} className="flex flex-col gap-1">
-                      <input type="hidden" name="payout_id" value={p.id} />
-                      <input name="note" placeholder="Txn ID / reason" className="input" />
-                      <div className="flex gap-1">
-                        <button name="decision" value="paid" className="btn-primary">Paid</button>
-                        <button name="decision" value="reject" className="btn-danger">Reject</button>
-                      </div>
-                    </ActionForm>
+                  <StatusBadge status={p.status} />
+                  {p.reference && <div className="font-mono text-xs">TID {p.reference}</div>}
+                  {p.admin_note && <div className="text-xs text-muted">{p.admin_note}</div>}
+                  {p.proof_path && signed.get(p.proof_path) && (
+                    <a href={signed.get(p.proof_path)} target="_blank" rel="noreferrer" className="text-xs text-saffron hover:underline">View screenshot</a>
                   )}
+                </td>
+                <td>
+                  {p.status === "requested" && <PayoutForm payoutId={p.id} producerId={p.producer_id} />}
                 </td>
               </tr>
             ))}

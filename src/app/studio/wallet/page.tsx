@@ -18,6 +18,12 @@ export default async function WalletPage() {
     supabase.rpc("is_verified_seller", { p_user: user.id }),
   ]);
   const w = wallet?.[0] ?? { available_pkr: 0, on_hold_pkr: 0 };
+  const proofs = (payouts ?? []).map((p) => p.proof_path).filter(Boolean) as string[];
+  const signed = new Map<string, string>();
+  if (proofs.length) {
+    const { data } = await supabase.storage.from("payout-proofs").createSignedUrls(proofs, 60 * 60);
+    data?.forEach((d) => d.path && d.signedUrl && signed.set(d.path, d.signedUrl));
+  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
@@ -68,7 +74,15 @@ export default async function WalletPage() {
                     <td className="text-muted">{date(p.created_at)}</td>
                     <td>{pkr(p.amount_pkr)}</td>
                     <td className="text-xs">{p.method} · {p.account}</td>
-                    <td><StatusBadge status={p.status} />{p.admin_note && <div className="text-xs text-muted">{p.admin_note}</div>}</td>
+                    <td>
+                      <StatusBadge status={p.status} />
+                      {p.status === "paid" && p.processed_at && <div className="text-xs text-muted">Sent {date(p.processed_at)}</div>}
+                      {p.reference && <div className="font-mono text-xs">TID {p.reference}</div>}
+                      {p.admin_note && <div className="text-xs text-muted">{p.admin_note}</div>}
+                      {p.proof_path && signed.get(p.proof_path) && (
+                        <a href={signed.get(p.proof_path)} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs font-semibold text-saffron hover:underline">View transfer screenshot →</a>
+                      )}
+                    </td>
                   </tr>
                 ))}
                 {!payouts?.length && <tr><td colSpan={4} className="text-center text-muted">No payouts yet</td></tr>}

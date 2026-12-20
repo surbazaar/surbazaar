@@ -41,11 +41,10 @@ export async function orderAction(_: ActionResult, fd: FormData) {
   return run("/admin/orders", (s) => s.rpc(fn, { p_order: str(fd, "order_id"), p_note: note(fd) }), `Order updated (${action}).`);
 }
 
-export async function payoutAction(_: ActionResult, fd: FormData) {
-  const paid = fd.get("decision") === "paid";
+export async function processPayout(payoutId: string, paid: boolean, note: string, reference: string, proof: string | null): Promise<ActionResult> {
   return run("/admin/payouts", (s) =>
-    s.rpc("admin_process_payout", { p_payout: str(fd, "payout_id"), p_paid: paid, p_note: note(fd) }),
-    paid ? "Marked as paid." : "Payout rejected and returned to wallet.");
+    s.rpc("admin_process_payout", { p_payout: payoutId, p_paid: paid, p_note: note.trim() || null, p_reference: reference.trim() || null, p_proof: proof }),
+    paid ? "Marked as paid. The producer has been notified." : "Payout rejected and returned to their wallet.");
 }
 
 export async function reportAction(_: ActionResult, fd: FormData) {
