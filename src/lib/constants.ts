@@ -142,7 +142,7 @@ export const FILE_PROBLEMS = [
   { value: "other", label: "Something else" },
 ] as const;
 
-export const MIN_PAYOUT = 2000;
+export const MIN_PAYOUT = 50;
 export const HOLD_DAYS = 5;
 
 export function genreLabel(v: string) {
