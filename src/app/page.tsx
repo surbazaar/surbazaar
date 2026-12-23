@@ -17,6 +17,15 @@ const GENRE_TILES: Record<string, string> = {
   afrobeat: "from-lime-500/30", cinematic: "from-blue-500/30", other: "from-neutral-500/30",
 };
 
+/** Tells Google the site's name and logo. */
+const SITE_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: "SurBazaar", alternateName: ["Sur Bazaar", "surbazaar.pk"], url: "https://surbazaar.pk/" },
+    { "@type": "Organization", name: "SurBazaar", url: "https://surbazaar.pk/", logo: "https://surbazaar.pk/icon-512.png", sameAs: ["https://instagram.com/surbazaar27"] },
+  ],
+};
+
 export default async function Home() {
   const { supabase, user } = await getSession();
   const now = new Date().toISOString();
@@ -45,6 +54,7 @@ export default async function Home() {
 
   return (
     <div className="-mt-8 space-y-20">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD) }} />
       {/* ---------- Hero ---------- */}
       <section className="relative -mx-4 overflow-hidden px-4 pt-12 pb-16 sm:pt-20">
         <div className="glow pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_70%_70%_at_60%_40%,black_30%,transparent_85%)]" />

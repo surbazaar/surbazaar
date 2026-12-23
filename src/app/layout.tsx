@@ -16,6 +16,16 @@ export const metadata: Metadata = {
   title: { default: "SurBazaar — Beats, licences & sound kits", template: "%s · SurBazaar" },
   description:
     "Buy and sell beats with clear licences and local payments. Desi hip-hop, Punjabi, Sufi fusion and more from vetted Pakistani producers.",
+  applicationName: "SurBazaar",
+  // Fixed, square icon URLs (served from /public). Google Search needs a square icon at a URL that never changes,
+  // so don't move these back to src/app: Next.js would add a changing ?hash to each link.
+  icons: {
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48 96x96", type: "image/x-icon" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 async function Header() {
