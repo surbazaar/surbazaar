@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { INSTAGRAM } from "@/lib/constants";
+import { INSTAGRAM, SHOW_KITS } from "@/lib/constants";
 import { Analytics } from "@/components/analytics";
 import { HelpButton } from "@/components/help-button";
 import "@fontsource-variable/unbounded";
@@ -48,7 +48,7 @@ async function Header() {
   const nav = [
     ["/feed", "Feed"],
     ["/beats", "Tracks"],
-    ["/kits", "Sound Kits"],
+    ...(SHOW_KITS ? [["/kits", "Sound Kits"]] : []),
     ["/musicians", "Musicians"],
   ];
   return (
@@ -62,7 +62,7 @@ async function Header() {
           <label className="relative block">
             <span className="sr-only">Search</span>
             <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <input name="q" placeholder="Search tracks, kits, musicians…" className="input rounded-full pl-9" />
+            <input name="q" placeholder="Search tracks, musicians…" className="input rounded-full pl-9" />
           </label>
         </form>
         <div className="ml-auto flex shrink-0 items-center gap-2 text-sm">
@@ -120,7 +120,7 @@ function IconLink({ href, label, badge, children }: { href: string; label: strin
 
 function Footer() {
   const cols: [string, [string, string][]][] = [
-    ["Marketplace", [["/beats", "Browse tracks"], ["/kits", "Sound kits"], ["/musicians", "Musicians"], ["/search", "Search"]]],
+    ["Marketplace", [["/beats", "Browse tracks"], ...(SHOW_KITS ? [["/kits", "Sound kits"] as [string, string]] : []), ["/musicians", "Musicians"], ["/search", "Search"]]],
     ["Producers", [["/sell", "Start selling"], ["/pricing", "Seller plans"], ["/studio", "Studio"]]],
     ["Licences", [["/licences", "Licence types"], ["/verify", "Verify a licence"], ["/terms", "Terms & content rules"], ["/privacy", "Privacy policy"], ["/refunds", "Payments & refunds"]]],
   ];

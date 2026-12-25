@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/page-header";
 import type { Track } from "@/components/player";
 import { TrackList } from "@/components/track-list";
 import { getSession } from "@/lib/auth";
-import { GENRES, INSTRUMENTS, KEYS, LICENCES, MOODS, genreLabel, type LicenceType } from "@/lib/constants";
+import { GENRES, INSTRUMENTS, KEYS, LICENCES, MOODS, SHOW_KITS, genreLabel, type LicenceType } from "@/lib/constants";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -27,7 +27,7 @@ const CATS: { id: string; label: string; href?: string; icon: React.ReactNode }[
   { id: "under", label: "Under PKR 1,000", icon: <path d="M20 12.5 12.5 20a1.5 1.5 0 0 1-2.1 0L4 13.6V4h9.6l6.4 6.4a1.5 1.5 0 0 1 0 2.1ZM8 8h.01" /> },
   { id: "free", label: "Free Beats", icon: <path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /> },
   { id: "following", label: "Following", icon: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 4.5a3.5 3.5 0 0 1 0 7M19 20a6 6 0 0 0-2.5-4.9" /></> },
-  { id: "kits", label: "Sound Kits", href: "/kits", icon: <path d="M4 10v4m4-7v10m4-13v16m4-13v10m4-7v4" /> },
+  ...(SHOW_KITS ? [{ id: "kits", label: "Sound Kits", href: "/kits", icon: <path d="M4 10v4m4-7v10m4-13v16m4-13v10m4-7v4" /> }] : []),
 ];
 
 const RANGES: [string, string, number][] = [["", "All time", 0], ["today", "Today", 1], ["week", "This week", 7], ["month", "This month", 30]];

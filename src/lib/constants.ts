@@ -205,3 +205,6 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number]["id"];
 
 /** Support contact: questions and file/payment problems go to our Instagram DMs. */
 export const INSTAGRAM = { handle: "surbazaar27", url: "https://instagram.com/surbazaar27", dm: "https://ig.me/m/surbazaar27" };
+
+/** Sound kits in the public menus and on the home page. Set to true to show them again. The /kits pages keep working either way. */
+export const SHOW_KITS: boolean = false;

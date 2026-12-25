@@ -5,7 +5,7 @@ import { LogoMark } from "@/components/logo";
 import { TrackPlayButton, type Track } from "@/components/player";
 import { TrackList } from "@/components/track-list";
 import { getSession } from "@/lib/auth";
-import { GENRES } from "@/lib/constants";
+import { GENRES, SHOW_KITS } from "@/lib/constants";
 import { pkr } from "@/lib/utils";
 
 type Musician = { user_id: string; slug: string; stage_name: string; city: string | null; avatar_path: string | null; followers: number; beats: number; verified: boolean };
@@ -83,7 +83,7 @@ export default async function Home() {
             <dl className="mt-10 flex gap-10">
               <Stat value={beatCount.count ?? 0} label="Beats" />
               <Stat value={producerCount.count ?? 0} label="Producers" />
-              <Stat value={kitCount.count ?? 0} label="Sound kits" />
+              {SHOW_KITS && <Stat value={kitCount.count ?? 0} label="Sound kits" />}
             </dl>
           </div>
 
@@ -186,6 +186,7 @@ export default async function Home() {
         </Section>
       )}
 
+      {SHOW_KITS && (
       <Section eyebrow="For producers" title="Sound kits & loops" href="/kits">
         {kitRows.length ? (
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
@@ -195,6 +196,7 @@ export default async function Home() {
           <Empty>Dhol one-shots, tabla loops and 808 kits from local producers — coming soon.</Empty>
         )}
       </Section>
+      )}
 
       {/* ---------- Trust ---------- */}
       <section className="grid gap-4 md:grid-cols-3">

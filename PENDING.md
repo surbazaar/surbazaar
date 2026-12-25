@@ -48,3 +48,5 @@
 - [ ] Apply for a Safepay merchant account (cards, local + international); then I build the card checkout
 - [ ] India: payments not supported for now (Indian import ban + bank blocks) — reply to Indian DMs that free downloads work
 - [x] Checkout shows "Buying from outside Pakistan?" → Instagram DM, only for visitors outside Pakistan
+
+- [ ] Sound kits hidden from menus + home page (25 Dec). To show again: SHOW_KITS = true in src/lib/constants.ts
