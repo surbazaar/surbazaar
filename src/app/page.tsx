@@ -41,7 +41,7 @@ export default async function Home() {
     }),
     supabase.from("beats").select(BEAT_SELECT).eq("status", "approved").order("published_at", { ascending: false }).limit(12),
     supabase.from("sound_kits").select(KIT_SELECT).eq("status", "approved").order("published_at", { ascending: false }).limit(6),
-    supabase.rpc("musicians", { p_limit: 10 }),
+    supabase.rpc("top_producers", { p_limit: 10 }),
     user ? supabase.from("likes").select("beat_id").eq("user_id", user.id) : Promise.resolve({ data: [] as { beat_id: string }[] }),
     supabase.from("beats").select("*", { count: "exact", head: true }).eq("status", "approved"),
     supabase.from("producer_profiles").select("*", { count: "exact", head: true }).eq("status", "approved"),
