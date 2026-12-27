@@ -31,7 +31,14 @@ export default async function Home() {
   const now = new Date().toISOString();
   const [{ data: featured }, { data: trending }, { data: latest }, { data: kits }, { data: musicians }, likes, beatCount, producerCount, kitCount] = await Promise.all([
     supabase.from("beats").select(BEAT_SELECT).eq("status", "approved").gt("featured_until", now).order("featured_until", { ascending: false }).limit(6),
-    supabase.from("beats").select(BEAT_SELECT).eq("status", "approved").order("plays", { ascending: false }).limit(8),
+    supabase.rpc("trending_beats", { p_limit: 8 }).then(async ({ data: hot }) => {
+      const ids = ((hot ?? []) as { beat_id: string }[]).map((h) => h.beat_id);
+      // If the ranking can't load, fall back to the most played beats.
+      if (!ids.length) return supabase.from("beats").select(BEAT_SELECT).eq("status", "approved").order("plays", { ascending: false }).limit(8);
+      const { data } = await supabase.from("beats").select(BEAT_SELECT).in("id", ids);
+      const rows = (data ?? []) as unknown as BeatRow[];
+      return { data: rows.sort((x, y) => ids.indexOf(x.id) - ids.indexOf(y.id)) };
+    }),
     supabase.from("beats").select(BEAT_SELECT).eq("status", "approved").order("published_at", { ascending: false }).limit(12),
     supabase.from("sound_kits").select(KIT_SELECT).eq("status", "approved").order("published_at", { ascending: false }).limit(6),
     supabase.rpc("musicians", { p_limit: 10 }),
